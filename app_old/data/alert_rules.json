@@ -1,0 +1,59 @@
+{
+  "version": "0.1",
+  "global_limits": {
+    "max_alerts_per_day": 1,
+    "max_alerts_per_week": 4
+  },
+  "alerts": [
+    {
+      "id": "SUSTAINED_LOW_READINESS",
+      "trigger": {
+        "readiness_score": {
+          "lt": 0.4
+        },
+        "duration_days": 3
+      },
+      "confidence_required": 0.7,
+      "severity": "high",
+      "message": "נראה שיש ירידה מתמשכת במוכנות. מומלץ להוריד עומס ולהתמקד בהתאוששות.",
+      "action": "recovery_protocol"
+    },
+    {
+      "id": "OVERTRAINING_WARNING",
+      "trigger": {
+        "context": "OVERTRAINING_RISK",
+        "duration_days": 2
+      },
+      "confidence_required": 0.7,
+      "severity": "high",
+      "message": "קיים סיכון לעומס יתר. עצור אימונים עצימים ל-48 שעות.",
+      "action": "deload_plan"
+    },
+    {
+      "id": "DATA_MISSING",
+      "trigger": {
+        "missing_metrics_ratio": {
+          "gt": 0.4
+        },
+        "duration_days": 2
+      },
+      "confidence_required": 0.8,
+      "severity": "low",
+      "message": "חסרים נתונים לקבלת החלטות טובות יותר.",
+      "action": "request_minimal_checkin"
+    },
+    {
+      "id": "POSITIVE_TREND_REINFORCEMENT",
+      "trigger": {
+        "progress_trend": {
+          "gt": 0.5
+        },
+        "duration_days": 7
+      },
+      "confidence_required": 0.8,
+      "severity": "low",
+      "message": "מגמת שיפור יציבה. המשך באותו כיוון.",
+      "action": "maintain_plan"
+    }
+  ]
+}

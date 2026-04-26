@@ -1,0 +1,305 @@
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.session-background {
+  position: fixed;
+  inset: 0;
+  background-image: url("/static/img/spaced_recall_bg.png");
+  background-size: cover;
+  background-position: center;
+  filter: none;
+  z-index: -2;
+}
+
+.session-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: -1;
+}
+
+.session-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.exercise-card{
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.14);
+  background: rgba(255,255,255,.18); /* הכרטיס שקוף */
+  backdrop-filter: blur(6px);
+}
+
+/* הרקע בתוך הכרטיס */
+.exercise-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image: url("/static/img/spaced_recall_bg.png"); /* תחליף לפי exercise */
+  background-size: cover;
+  background-position: center;
+  filter: blur(6px) brightness(.95);
+  opacity: .55;
+  z-index: 0;
+}
+
+/* שכבת “הלבנה” עדינה לקריאות */
+.exercise-card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background: rgba(255,255,255,.55);
+  z-index: 1;
+}
+
+/* כל התוכן מעל הרקע */
+.exercise-card > *{
+  position: relative;
+  z-index: 2;
+}
+
+
+.exercise-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.muted {
+  color: #666;
+  font-size: 13px;
+}
+
+.section-title {
+  font-weight: 700;
+  margin-top: 18px;
+  margin-bottom: 6px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.session-background { z-index: 0; }
+.session-overlay { z-index: 1; }
+.session-container { position: relative; z-index: 2; }
+
+.exercise-card { position: relative; z-index: 3; }
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.timer-row{
+  display:flex;
+  justify-content: space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap: wrap;
+}
+
+.timer-box{
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.timer-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap: wrap;
+}
+/* Bigger typography */
+.exercise-card { font-size: 18px; line-height: 1.55; }
+.exercise-title { font-size: 34px; font-weight: 800; margin-bottom: 10px; }
+
+.section-title { font-size: 20px; font-weight: 800; margin-top: 22px; }
+#notes, #measurement, #exercise-notes, #exercise-measurement { font-size: 18px; }
+
+ol li, ul li { font-size: 18px; }
+
+.timer-box { font-size: 34px; font-weight: 900; }
+.muted { font-size: 15px; }
+.primary-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+  margin: 12px 0 10px;
+}
+
+.timer-big{
+  font-size: 44px;
+  font-weight: 900;
+}
+
+.action-bar{
+  position: sticky;
+  bottom: 0;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid #eee;
+  padding: 12px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+.btn-big{
+  min-width: 140px;
+  height: 44px;
+  font-weight: 900;
+}
+
+.stepper{
+  margin-top: 10px;
+}
+.step-text{
+  font-size: 20px;
+  line-height: 1.5;
+}
+.step-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top: 12px;
+}
+
+/* Breath animation */
+.breath-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+}
+.breath-circle{
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(0,150,136,0.20);
+  transform: scale(1);
+  transition: transform 4s linear;
+}
+.breath-label{
+  font-weight:800;
+  color:#00695c;
+}
+.primary-row{
+  display:flex;
+  justify-content: space-between;
+  align-items: center;
+  gap:16px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.timer-big{
+  font-size: 52px;      /* גדול וברור */
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stepper{
+  margin-top: 12px;
+}
+
+.step-text{
+  font-size: 18px;      /* פחות “רשימות קטנות” */
+  line-height: 1.5;
+}
+
+.step-actions{
+  display:flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.timer-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap: wrap;
+}
+
+/* Breathing visual */
+.breath-wrap{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-top: 14px;
+}
+
+.breath-circle{
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: rgba(0,150,136,0.18);
+  border: 2px solid rgba(0,150,136,0.35);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.10);
+  transform: scale(1);
+  transition: transform 600ms linear;
+}
+
+.breath-label{
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.exercise-tile{
+    height:140px;
+    border-radius:14px;
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    padding:12px;
+    color:white;
+}
+
+.exercise-tile.physical{
+    background-image:url("/static/img/bg_physical.png");
+}
+
+.exercise-tile.cognitive{
+    background-image:url("/static/img/bg_cognitive.png");
+}
+
+.exercise-values{
+    background:rgba(0,0,0,0.45);
+    padding:6px 10px;
+    border-radius:8px;
+    text-align:center;
+}
+
+.ex-min{
+    font-size:18px;
+    font-weight:600;
+}
+
+.ex-level{
+    font-size:14px;
+}
+.exercise-tile.cognitive { background-image:url("/static/img/bg_cognitive.png"); background-size:cover; }
+.exercise-tile.physical  { background-image:url("/static/img/bg_physical.png");  background-size:cover; }

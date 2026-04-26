@@ -1,0 +1,111 @@
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.session-background {
+  position: fixed;
+  inset: 0;
+  background-image: url("/static/img/spaced_recall_bg.png");
+  background-size: cover;
+  background-position: center;
+  filter: none;
+  z-index: -2;
+}
+
+.session-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: -1;
+}
+
+.session-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.exercise-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 22px 26px;
+  max-width: 760px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+}
+
+.exercise-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.muted {
+  color: #666;
+  font-size: 13px;
+}
+
+.section-title {
+  font-weight: 700;
+  margin-top: 18px;
+  margin-bottom: 6px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.session-background { z-index: 0; }
+.session-overlay { z-index: 1; }
+.session-container { position: relative; z-index: 2; }
+
+.exercise-card { position: relative; z-index: 3; }
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.timer-row{
+  display:flex;
+  justify-content: space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap: wrap;
+}
+
+.timer-box{
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.timer-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap: wrap;
+}
+/* Bigger typography */
+.exercise-card { font-size: 18px; line-height: 1.55; }
+.exercise-title { font-size: 34px; font-weight: 800; margin-bottom: 10px; }
+
+.section-title { font-size: 20px; font-weight: 800; margin-top: 22px; }
+#notes, #measurement, #exercise-notes, #exercise-measurement { font-size: 18px; }
+
+ol li, ul li { font-size: 18px; }
+
+.timer-box { font-size: 34px; font-weight: 900; }
+.muted { font-size: 15px; }
+

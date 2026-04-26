@@ -1,0 +1,24 @@
+{
+  "version": "0.1",
+  "description": "Weekly progress score weights",
+  "aggregation_window_days": 7,
+  "rules": {
+    "min_days_required": 4,
+    "trend_weight": 0.6,
+    "consistency_weight": 0.4
+  },
+  "weights": {
+    "cognitive": {
+      "reaction_time_ms": 0.2,
+      "cognitive_accuracy_pct": 0.2
+    },
+    "mental": {
+      "mood_score": 0.15,
+      "stress_score": 0.15
+    },
+    "physical": {
+      "active_minutes": 0.2,
+      "training_rpe": 0.1
+    }
+  }
+}

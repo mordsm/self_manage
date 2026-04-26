@@ -1,0 +1,191 @@
+{
+  "version": "0.1",
+  "baseline_policy": {
+    "initial_window_days": 14,
+    "min_samples": 7,
+    "outlier_handling": "winsorize_5_percent",
+    "fallback": "no_score_until_ready"
+  },
+  "metrics": [
+    {
+      "metric_id": "reaction_time_ms",
+      "name": "Reaction Time",
+      "domain": "cognitive",
+      "unit": "ms",
+      "direction": "lower_is_better",
+      "collection": "derived",
+      "expected_frequency": "daily",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 7,
+      "quality_rules": [
+        "time_window_morning"
+      ],
+      "anti_gaming": [
+        "single_session_per_day"
+      ],
+      "description": "Average reaction time in a simple stimulus-response test."
+    },
+    {
+      "metric_id": "cognitive_accuracy_pct",
+      "name": "Cognitive Task Accuracy",
+      "domain": "cognitive",
+      "unit": "percent",
+      "direction": "higher_is_better",
+      "collection": "derived",
+      "expected_frequency": "daily",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 7,
+      "quality_rules": [
+        "paired_with_reaction_time"
+      ],
+      "anti_gaming": [
+        "min_trials_required"
+      ],
+      "description": "Accuracy percentage in the cognitive task paired with reaction time."
+    },
+    {
+      "metric_id": "perceived_cognitive_load",
+      "name": "Perceived Cognitive Load",
+      "domain": "cognitive",
+      "unit": "score_1_5",
+      "direction": "lower_is_better",
+      "collection": "self_report",
+      "expected_frequency": "daily",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 7,
+      "quality_rules": [
+        "not_after_midnight"
+      ],
+      "anti_gaming": [
+        "confidence_penalty_if_missing_tests"
+      ],
+      "description": "Self-reported mental effort for the day."
+    },
+    {
+      "metric_id": "mood_score",
+      "name": "Mood",
+      "domain": "mental",
+      "unit": "score_1_5",
+      "direction": "higher_is_better",
+      "collection": "self_report",
+      "expected_frequency": "daily",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 7,
+      "quality_rules": [
+        "consistent_time_of_day"
+      ],
+      "anti_gaming": [
+        "confidence_decay_on_repetition"
+      ],
+      "description": "Overall mood rating."
+    },
+    {
+      "metric_id": "stress_score",
+      "name": "Perceived Stress",
+      "domain": "mental",
+      "unit": "score_1_5",
+      "direction": "lower_is_better",
+      "collection": "self_report",
+      "expected_frequency": "daily",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 7,
+      "quality_rules": [
+        "consistent_time_of_day"
+      ],
+      "anti_gaming": [
+        "cross_check_with_load"
+      ],
+      "description": "Self-reported stress level."
+    },
+    {
+      "metric_id": "motivation_score",
+      "name": "Motivation",
+      "domain": "mental",
+      "unit": "score_1_5",
+      "direction": "higher_is_better",
+      "collection": "self_report",
+      "expected_frequency": "daily",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 7,
+      "quality_rules": [
+        "before_main_activity"
+      ],
+      "anti_gaming": [
+        "penalize_if_no_activity"
+      ],
+      "description": "Motivation to act during the day."
+    },
+    {
+      "metric_id": "focus_score",
+      "name": "Focus",
+      "domain": "mental",
+      "unit": "score_1_5",
+      "direction": "higher_is_better",
+      "collection": "self_report",
+      "expected_frequency": "daily",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 7,
+      "quality_rules": [
+        "after_work_block"
+      ],
+      "anti_gaming": [
+        "correlate_with_session_length"
+      ],
+      "description": "Ability to maintain focus during tasks."
+    },
+    {
+      "metric_id": "active_minutes",
+      "name": "Active Minutes",
+      "domain": "physical",
+      "unit": "minutes",
+      "direction": "higher_is_better",
+      "collection": "derived",
+      "expected_frequency": "daily",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 7,
+      "quality_rules": [
+        "min_5_minutes"
+      ],
+      "anti_gaming": [
+        "cap_daily_contribution"
+      ],
+      "description": "Total minutes of physical activity."
+    },
+    {
+      "metric_id": "training_rpe",
+      "name": "Training RPE",
+      "domain": "physical",
+      "unit": "score_1_10",
+      "direction": "contextual",
+      "collection": "self_report",
+      "expected_frequency": "per_session",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 5,
+      "quality_rules": [
+        "post_training_only"
+      ],
+      "anti_gaming": [
+        "require_session_event"
+      ],
+      "description": "Rate of perceived exertion after training."
+    },
+    {
+      "metric_id": "physical_energy_score",
+      "name": "Physical Energy",
+      "domain": "physical",
+      "unit": "score_1_5",
+      "direction": "higher_is_better",
+      "collection": "self_report",
+      "expected_frequency": "daily",
+      "normalization": "baseline_z",
+      "min_samples_for_trend": 7,
+      "quality_rules": [
+        "morning_or_midday"
+      ],
+      "anti_gaming": [
+        "confidence_drop_if_sleep_missing"
+      ],
+      "description": "General physical vitality level."
+    }
+  ]
+}

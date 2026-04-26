@@ -1,0 +1,391 @@
+{
+  "version": "0.1",
+  "action_types": [
+    "deep_work",
+    "focused_work",
+    "light_cognitive",
+    "maintenance_cognitive",
+    "learning",
+    "light_activity",
+    "training",
+    "recovery",
+    "social_minimal",
+    "admin",
+    "reflection"
+  ],
+  "profiles": [
+    {
+      "id": "baseline",
+      "description": "Default day: maintain consistency without pushing.",
+      "load_budget": {
+        "minutes_total": 45,
+        "intensity_max": 0.5
+      },
+      "allowed": [
+        "light_cognitive",
+        "maintenance_cognitive",
+        "light_activity",
+        "admin",
+        "reflection"
+      ],
+      "avoid": [
+        "training",
+        "deep_work"
+      ],
+      "templates": {
+        "primary": [
+          {
+            "type": "light_activity",
+            "minutes": 15,
+            "instruction": "הליכה קלה או תנועה בבית"
+          }
+        ],
+        "secondary": [
+          {
+            "type": "maintenance_cognitive",
+            "minutes": 10,
+            "instruction": "תרגול קוגניטיבי קל (לא מבחן) או קריאה קצרה"
+          },
+          {
+            "type": "admin",
+            "minutes": 10,
+            "instruction": "משימה אדמיניסטרטיבית אחת קטנה (תשלום/סידור/טלפון)"
+          }
+        ],
+        "fallback": [
+          {
+            "type": "recovery",
+            "minutes": 2,
+            "instruction": "2 דקות תנועה + מים"
+          }
+        ]
+      }
+    },
+    {
+      "id": "low_load",
+      "description": "Low readiness: prioritize recovery and reduce cognitive demands.",
+      "load_budget": {
+        "minutes_total": 25,
+        "intensity_max": 0.3
+      },
+      "allowed": [
+        "recovery",
+        "light_activity",
+        "admin",
+        "reflection"
+      ],
+      "avoid": [
+        "training",
+        "deep_work",
+        "learning",
+        "light_cognitive",
+        "focused_work"
+      ],
+      "templates": {
+        "primary": [
+          {
+            "type": "recovery",
+            "minutes": 10,
+            "instruction": "נשימות / הרפיה / מקלחת חמה"
+          }
+        ],
+        "secondary": [
+          {
+            "type": "light_activity",
+            "minutes": 10,
+            "instruction": "הליכה איטית מאוד / מתיחות עדינות"
+          },
+          {
+            "type": "admin",
+            "minutes": 5,
+            "instruction": "דבר אחד שמוריד עומס (למשל לסדר נקודה אחת)"
+          }
+        ],
+        "fallback": [
+          {
+            "type": "recovery",
+            "minutes": 2,
+            "instruction": "לשבת זקוף 60 שניות + נשימה איטית"
+          }
+        ]
+      }
+    },
+    {
+      "id": "light_cognitive",
+      "description": "Mental fatigue: keep cognitive work shallow, avoid novelty and complexity.",
+      "load_budget": {
+        "minutes_total": 35,
+        "intensity_max": 0.4
+      },
+      "allowed": [
+        "maintenance_cognitive",
+        "light_cognitive",
+        "light_activity",
+        "admin",
+        "reflection"
+      ],
+      "avoid": [
+        "deep_work",
+        "learning",
+        "focused_work"
+      ],
+      "templates": {
+        "primary": [
+          {
+            "type": "maintenance_cognitive",
+            "minutes": 12,
+            "instruction": "תחזוקת ידע: חזרה על חומר מוכר / תרגול קל"
+          }
+        ],
+        "secondary": [
+          {
+            "type": "light_cognitive",
+            "minutes": 10,
+            "instruction": "משימה קלה עם סוף ברור (לא פתוח-סוף)"
+          },
+          {
+            "type": "light_activity",
+            "minutes": 10,
+            "instruction": "תנועה קלה לשחרור עומס"
+          }
+        ],
+        "fallback": [
+          {
+            "type": "reflection",
+            "minutes": 2,
+            "instruction": "כתיבת 2 שורות: מה חשוב היום ומה קטן מספיק"
+          }
+        ]
+      }
+    },
+    {
+      "id": "activation_microsteps",
+      "description": "Good capacity but low motivation: focus on activation and friction reduction.",
+      "load_budget": {
+        "minutes_total": 40,
+        "intensity_max": 0.5
+      },
+      "allowed": [
+        "light_activity",
+        "admin",
+        "light_cognitive",
+        "reflection",
+        "social_minimal"
+      ],
+      "avoid": [
+        "deep_work",
+        "focused_work"
+      ],
+      "templates": {
+        "primary": [
+          {
+            "type": "light_activity",
+            "minutes": 10,
+            "instruction": "תנועה קצרה שמדליקה את הגוף (הליכה/מדרגות/מתיחות)"
+          }
+        ],
+        "secondary": [
+          {
+            "type": "admin",
+            "minutes": 10,
+            "instruction": "משימה אחת שמפחיתה חיכוך (לסדר שולחן/להכין ציוד/לפתוח קובץ)"
+          },
+          {
+            "type": "light_cognitive",
+            "minutes": 15,
+            "instruction": "עבודה קלה עם 'התחלה-סוף' (משימה אחת קטנה)"
+          }
+        ],
+        "fallback": [
+          {
+            "type": "social_minimal",
+            "minutes": 2,
+            "instruction": "לשלוח הודעה קצרה אחת / לצאת החוצה לשתי דקות"
+          }
+        ]
+      }
+    },
+    {
+      "id": "focused_execution",
+      "description": "Moderate-to-good readiness: real progress without deep cognitive strain.",
+      "load_budget": {
+        "minutes_total": 50,
+        "intensity_max": 0.6
+      },
+      "allowed": [
+        "focused_work",
+        "light_activity",
+        "reflection",
+        "admin"
+      ],
+      "avoid": [
+        "deep_work",
+        "learning"
+      ],
+      "templates": {
+        "primary": [
+          {
+            "type": "focused_work",
+            "minutes": 30,
+            "instruction": "משימה אחת חשובה עם תוצאה ברורה (לא מחקר, לא פתוח-סוף)"
+          }
+        ],
+        "secondary": [
+          {
+            "type": "admin",
+            "minutes": 10,
+            "instruction": "סגירת קצוות: משימה תפעולית אחת שמורידה עומס"
+          },
+          {
+            "type": "light_activity",
+            "minutes": 10,
+            "instruction": "תנועה קלה לשימור אנרגיה"
+          }
+        ],
+        "fallback": [
+          {
+            "type": "focused_work",
+            "minutes": 10,
+            "instruction": "10 דקות התחלה בלבד על אותה משימה"
+          }
+        ]
+      }
+    },
+    {
+      "id": "structured_progress",
+      "description": "Good capacity: advance a project via a bounded subtask and visible output.",
+      "load_budget": {
+        "minutes_total": 65,
+        "intensity_max": 0.65
+      },
+      "allowed": [
+        "focused_work",
+        "learning",
+        "light_activity",
+        "reflection"
+      ],
+      "avoid": [
+        "multitasking"
+      ],
+      "templates": {
+        "primary": [
+          {
+            "type": "focused_work",
+            "minutes": 35,
+            "instruction": "תת-משימה בפרויקט עם deliverable ברור (קובץ/PR/תיעוד)"
+          }
+        ],
+        "secondary": [
+          {
+            "type": "learning",
+            "minutes": 15,
+            "instruction": "למידה ממוקדת רק למה שנדרש לתת-משימה (לא גלישה)"
+          },
+          {
+            "type": "light_activity",
+            "minutes": 10,
+            "instruction": "הליכה/מתיחות קצרות"
+          }
+        ],
+        "fallback": [
+          {
+            "type": "focused_work",
+            "minutes": 12,
+            "instruction": "12 דקות: לכתוב skeleton / תבנית / TODOs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deep_work",
+      "description": "High readiness: exploit the day with focused deep work blocks.",
+      "load_budget": {
+        "minutes_total": 90,
+        "intensity_max": 0.8
+      },
+      "allowed": [
+        "deep_work",
+        "learning",
+        "training",
+        "light_activity",
+        "reflection",
+        "focused_work"
+      ],
+      "avoid": [
+        "multitasking"
+      ],
+      "templates": {
+        "primary": [
+          {
+            "type": "deep_work",
+            "minutes": 45,
+            "instruction": "בלוק עבודה עמוק 45 דק' על משימה אחת בלבד"
+          }
+        ],
+        "secondary": [
+          {
+            "type": "learning",
+            "minutes": 20,
+            "instruction": "למידה ממוקדת לנושא אחד (לא גלישה)"
+          },
+          {
+            "type": "light_activity",
+            "minutes": 15,
+            "instruction": "הליכה/אימון קל לשימור אנרגיה"
+          }
+        ],
+        "fallback": [
+          {
+            "type": "deep_work",
+            "minutes": 10,
+            "instruction": "10 דקות התחלה בלבד (להוריד התנגדות)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recovery_only",
+      "description": "Overtraining risk: no training, only recovery and gentle movement.",
+      "load_budget": {
+        "minutes_total": 20,
+        "intensity_max": 0.2
+      },
+      "allowed": [
+        "recovery",
+        "light_activity",
+        "reflection"
+      ],
+      "avoid": [
+        "training",
+        "deep_work",
+        "learning",
+        "light_cognitive",
+        "admin",
+        "focused_work"
+      ],
+      "templates": {
+        "primary": [
+          {
+            "type": "recovery",
+            "minutes": 12,
+            "instruction": "התאוששות: שחרור/מתיחות עדינות/חימום קל"
+          }
+        ],
+        "secondary": [
+          {
+            "type": "light_activity",
+            "minutes": 8,
+            "instruction": "הליכה קצרה מאוד (רק כדי להזרים דם)"
+          }
+        ],
+        "fallback": [
+          {
+            "type": "recovery",
+            "minutes": 2,
+            "instruction": "לשכב 2 דקות עם נשימה איטית"
+          }
+        ]
+      }
+    }
+  ]
+}

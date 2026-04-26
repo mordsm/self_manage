@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: self_manage
+      POSTGRES_PASSWORD: self_manage
+      POSTGRES_DB: self_manage
+    ports:
+      - "5432:5432"
+    volumes:
+      - self_manage_pg:/var/lib/postgresql/data
+volumes:
+  self_manage_pg:

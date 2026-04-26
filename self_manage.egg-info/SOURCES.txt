@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+ppts/ppts.py
+self_manage.egg-info/PKG-INFO
+self_manage.egg-info/SOURCES.txt
+self_manage.egg-info/dependency_links.txt
+self_manage.egg-info/requires.txt
+self_manage.egg-info/top_level.txt

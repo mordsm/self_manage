@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Exercise Session</title>
+
+  <link rel="stylesheet" href="/static/css/materialize.min.css">
+  <link rel="stylesheet" href="/static/css/session.css">
+
+  <style>
+    .session-grid{
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width: 992px){
+      .session-grid{ grid-template-columns: 1fr; }
+    }
+    @media (min-width: 993px){
+      .media-side{ position: sticky; top: 16px; }
+    }
+    .media-player iframe,
+    .media-player video,
+    .media-player img,
+    .media-player audio{
+      width:100%;
+      max-width:100%;
+      border-radius:10px;
+    }
+    .media-player img{ height:auto; display:block; }
+  </style>
+</head>
+
+<body>
+  <div class="session-background"></div>
+  <div class="session-overlay"></div>
+
+  <div class="session-container">
+    <div class="session-grid">
+
+      <!-- LEFT -->
+      <div class="exercise-card">
+        <div class="exercise-title" id="title">Loading…</div>
+
+        <div class="primary-row">
+          <div>
+            <div class="timer-big mono" id="timer">00:00</div>
+            <div class="muted">elapsed: <span id="elapsed-sec">0</span>s</div>
+          </div>
+
+          <div class="timer-actions">
+            <button class="btn teal" id="btn-start" type="button">START</button>
+            <button class="btn grey lighten-3 black-text" id="btn-pause" type="button">PAUSE</button>
+            <button class="btn grey lighten-3 black-text" id="btn-stop" type="button">STOP</button>
+          </div>
+        </div>
+
+        <div class="breath-wrap" id="breath-wrap" style="display:none;">
+          <div class="breath-circle" id="breath-circle"></div>
+          <div class="breath-label mono" id="breath-label">Inhale</div>
+        </div>
+
+        <div id="error" class="card-panel red lighten-5" style="display:none; margin-top:12px;">
+          <pre id="error-text" style="margin:0;"></pre>
+        </div>
+
+        <!-- How-to stepper -->
+        <div class="stepper card-panel" id="stepper" style="display:none; margin-top:12px;">
+          <div class="section-title">How to</div>
+          <div class="step-text" id="step-text"></div>
+          <div class="step-actions">
+            <button class="btn grey lighten-3 black-text" id="btn-prev" type="button">Back</button>
+            <button class="btn teal" id="btn-next" type="button">Next</button>
+          </div>
+        </div>
+
+        <!-- Details -->
+        <ul class="collapsible" id="details" style="margin-top:12px;">
+          <li class="active">
+            <div class="collapsible-header"><b>Notes</b></div>
+            <div class="collapsible-body"><div id="notes"></div></div>
+          </li>
+          <li>
+            <div class="collapsible-header"><b>Measurement</b></div>
+            <div class="collapsible-body"><div id="measurement"></div></div>
+          </li>
+        </ul>
+
+        <div class="right-align" style="margin-top:8px;">
+          <a class="btn-flat teal-text modal-trigger" href="#mistakesModal">Common mistakes</a>
+        </div>
+
+        <div id="mistakesModal" class="modal">
+          <div class="modal-content">
+            <h5>Common mistakes</h5>
+            <ul id="mistakes"></ul>
+          </div>
+          <div class="modal-footer">
+            <a href="#!" class="modal-close btn grey lighten-3 black-text">Close</a>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:18px;">Result</div>
+
+        <p>
+          <label>
+            <input type="checkbox" id="completed" />
+            <span>Completed</span>
+          </label>
+        </p>
+
+        <div id="score-area"></div>
+
+        <div class="input-field">
+          <textarea id="comment" class="materialize-textarea"></textarea>
+          <label for="comment">Comment</label>
+        </div>
+
+        <div class="actions">
+          <a class="btn grey lighten-3 black-text" href="/static/index.html">Back</a>
+          <button id="btn-edit" class="btn grey" type="button">Edit</button>
+          <button class="btn teal" id="btn-save" type="button">Save</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: media -->
+      <div class="media-side">
+        <div id="media-wrap" class="card-panel" style="display:none;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div class="section-title" style="margin:0;">Media</div>
+            <button class="btn grey lighten-3 black-text" id="btn-media-replay" type="button" style="display:none;">
+              Play again
+            </button>
+          </div>
+
+          <div id="media-title" class="grey-text text-darken-2" style="margin-top:6px;"></div>
+          <div id="media-player" class="media-player" style="margin-top:10px;"></div>
+          <div id="media-list" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/static/js/materialize.min.js"></script>
+  <script src="/static/js/session.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const collaps = document.querySelectorAll(".collapsible");
+      if (window.M) M.Collapsible.init(collaps);
+
+      const modals = document.querySelectorAll(".modal");
+      if (window.M) M.Modal.init(modals);
+    });
+  </script>
+</body>
+</html>

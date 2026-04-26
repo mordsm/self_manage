@@ -1,0 +1,112 @@
+{
+  "version": "0.1",
+  "contexts": [
+    {
+      "id": "LOW_ENERGY_HIGH_STRESS",
+      "conditions": {
+        "physical_energy_score": {
+          "lt": -0.5
+        },
+        "stress_score": {
+          "lt": -0.5
+        }
+      },
+      "confidence_required": 0.6,
+      "risk": "burnout",
+      "avoid": [
+        "intense_training",
+        "deep_cognitive_work"
+      ],
+      "focus": "recovery",
+      "planner_profile": "low_load"
+    },
+    {
+      "id": "MENTAL_FATIGUE",
+      "conditions": {
+        "perceived_cognitive_load": {
+          "lt": -0.5
+        },
+        "reaction_time_ms": {
+          "lt": -0.4
+        }
+      },
+      "confidence_required": 0.6,
+      "risk": "cognitive_overload",
+      "avoid": [
+        "problem_solving",
+        "learning_new_material"
+      ],
+      "focus": "maintenance",
+      "planner_profile": "light_cognitive"
+    },
+    {
+      "id": "LOW_MOTIVATION_GOOD_CAPACITY",
+      "conditions": {
+        "motivation_score": {
+          "lt": -0.5
+        },
+        "physical_energy_score": {
+          "gt": 0.0
+        },
+        "stress_score": {
+          "gt": -0.2
+        }
+      },
+      "confidence_required": 0.6,
+      "risk": "avoidance",
+      "avoid": [
+        "waiting_for_motivation"
+      ],
+      "focus": "activation",
+      "planner_profile": "activation_microsteps"
+    },
+    {
+      "id": "OVERTRAINING_RISK",
+      "conditions": {
+        "training_rpe": {
+          "gt": 0.7
+        },
+        "physical_energy_score": {
+          "lt": -0.4
+        },
+        "stress_score": {
+          "lt": -0.4
+        }
+      },
+      "confidence_required": 0.7,
+      "risk": "physical_regression",
+      "avoid": [
+        "training"
+      ],
+      "focus": "deload",
+      "planner_profile": "recovery_only"
+    },
+    {
+      "id": "READY_FOR_DEEP_WORK",
+      "conditions": {
+        "readiness_score": {
+          "gt": 0.7
+        },
+        "focus_score": {
+          "gt": 0.3
+        },
+        "stress_score": {
+          "gt": -0.2
+        }
+      },
+      "confidence_required": 0.7,
+      "risk": "overcommitment",
+      "avoid": [
+        "multitasking"
+      ],
+      "focus": "leverage",
+      "planner_profile": "deep_work"
+    },
+    {
+      "id": "BASELINE_MAINTENANCE",
+      "fallback": true,
+      "focus": "consistency",
+      "planner_profile": "baseline"
+    }
+  ]
+}

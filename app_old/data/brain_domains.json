@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "domains": [
+    {"id": "attention_focus", "label": "Attention / Focus", "desc": "קשב מתמשך, שליטה בהסחות, ריכוז ממוקד"},
+    {"id": "working_memory", "label": "Working Memory", "desc": "החזקת מידע תוך כדי עיבוד ושינוי"},
+    {"id": "processing_speed", "label": "Processing Speed / Reaction", "desc": "מהירות תגובה, מהירות החלטה, קצב עיבוד"},
+    {"id": "executive_function", "label": "Executive Function", "desc": "תכנון, עכבות, גמישות קוגניטיבית, switching"},
+    {"id": "visual_spatial", "label": "Visual-Spatial", "desc": "ויזואליות, מרחב, דמיון חזותי, סיבוב מנטלי"},
+    {"id": "auditory_phonological", "label": "Auditory / Phonological", "desc": "שמיעה, הבחנה צלילית, זיכרון שמיעתי/פונולוגי"},
+    {"id": "language", "label": "Language", "desc": "שליפה מילולית, ניסוח, הבנה, שטף מילולי"},
+    {"id": "learning_ltm", "label": "Learning / Long-term Memory", "desc": "קידוד ושליפה לאורך זמן, זיכרון אפיזודי"},
+    {"id": "creativity_imagery", "label": "Creativity / Imagery", "desc": "דמיון, יצירתיות, קומבינטוריקה, גמישות רעיונית"}
+  ]
+}

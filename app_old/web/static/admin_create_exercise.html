@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Create Exercise</title>
+  <link rel="stylesheet" href="/static/css/materialize.min.css">
+  <script defer src="/static/js/materialize.min.js"></script>
+  <script defer src="/static/js/admin_create_exercise.js"></script>
+</head>
+<body class="grey lighten-4">
+  <div class="container" style="margin-top:18px;">
+    <h5>Admin – Create Exercise</h5>
+
+    <div class="card-panel white">
+      <div class="row">
+        <div class="input-field col s12 m4">
+          <select id="kind">
+            <option value="mental">mental</option>
+            <option value="physical">physical</option>
+            <option value="cognitive">cognitive</option>
+          </select>
+          <label>Kind</label>
+        </div>
+
+        <div class="input-field col s12 m8">
+          <select id="domain"></select>
+          <label>Domain</label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="input-field col s12 m4">
+          <input id="slug" type="text">
+          <label for="slug">Slug</label>
+        </div>
+        <div class="input-field col s12 m8">
+          <input id="label" type="text">
+          <label for="label">Label</label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="input-field col s12 m4">
+          <input id="minutes_default" type="number" value="5">
+          <label for="minutes_default">Minutes default</label>
+        </div>
+        <div class="input-field col s12 m4">
+          <input id="difficulty_level" type="number" value="1" min="1" max="10">
+          <label for="difficulty_level">Difficulty (1-10)</label>
+        </div>
+      </div>
+
+      <div class="input-field">
+        <textarea id="notes" class="materialize-textarea"></textarea>
+        <label for="notes">Notes</label>
+      </div>
+
+      <div class="input-field">
+        <textarea id="how_to" class="materialize-textarea"></textarea>
+        <label for="how_to">How-to (one line per step)</label>
+      </div>
+
+      <div class="input-field">
+        <input id="measurement" type="text">
+        <label for="measurement">Measurement</label>
+      </div>
+
+      <div class="input-field">
+        <textarea id="common_mistakes" class="materialize-textarea"></textarea>
+        <label for="common_mistakes">Common mistakes (one line per item)</label>
+      </div>
+      <div class="input-field">
+        <textarea id="media_urls" class="materialize-textarea"></textarea>
+        <label for="media_urls">Media URLs (one per line)</label>
+      </div>
+
+      <div class="row">
+        <div class="input-field col s12 m4">
+          <select id="score_type">
+            <option value="none">none</option>
+            <option value="count">count</option>
+            <option value="scale_1_5">scale_1_5</option>
+            <option value="scale_1_10">scale_1_10</option>
+          </select>
+          <label>Score type</label>
+        </div>
+        <div class="input-field col s12 m8">
+          <input id="score_prompt" type="text">
+          <label for="score_prompt">Score prompt</label>
+        </div>
+      </div>
+
+      <p>
+        <label>
+          <input type="checkbox" id="is_active" checked />
+          <span>Active</span>
+        </label>
+      </p>
+
+      <button id="btn-save" type="button" class="btn teal">Create</button>
+      <a class="btn grey" id="btn-edit-existing" href="/static/admin_exercises.html" style="margin-left:8px;">Edit existing</a>
+
+
+      <div id="msg" class="card-panel" style="display:none;margin-top:10px;"></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,295 @@
+{
+  "version": "0.2.0",
+  "domains": [
+    { "id": "stress_regulation", "label": "Stress Regulation", "desc": "ויסות עוררות/חרדה" },
+    { "id": "mood_uplift", "label": "Mood Uplift", "desc": "שיפור מצב רוח עדין" },
+    { "id": "motivation_activation", "label": "Motivation / Activation", "desc": "הנעה לפעולה" },
+    { "id": "emotional_processing", "label": "Emotional Processing", "desc": "עיבוד רגשי מובנה" },
+    { "id": "cognitive_reframe", "label": "Cognitive Reframe", "desc": "פרשנות חלופית ועיוותי חשיבה" },
+    { "id": "social_connection", "label": "Social Connection", "desc": "חיבור אנושי קצר" },
+    { "id": "self_compassion", "label": "Self-Compassion", "desc": "הפחתת ביקורת עצמית" }
+  ],
+  "exercises": {
+    "stress_regulation": [
+      {
+        "id": "box_breathing_4x4",
+        "label": "Box Breathing 4-4-4-4",
+        "minutes_default": 4,
+        "score": { "type": "scale_1_5", "prompt": "Calmness after (1-5)" },
+        "notes": "נשימה מרובעת להפחתת עוררות.",
+        "how_to": [
+          "שב/עמוד יציב. טיימר ל-4 דקות.",
+          "שאיפה 4 שניות.",
+          "עצירת נשימה 4 שניות.",
+          "נשיפה 4 שניות.",
+          "עצירה 4 שניות.",
+          "חזור עד סוף הזמן."
+        ],
+        "measurement": "Calmness after 1-5 = כמה אתה רגוע יותר בסוף (1 לא השתנה, 5 רגוע משמעותית).",
+        "common_mistakes": [
+          "שאיפה חזקה מדי שמגבירה סחרחורת (להרגיע)",
+          "קצב מהיר מדי",
+          "לעשות בזמן הליכה/הסחות"
+        ]
+      },
+      {
+        "id": "phys_sigh_10",
+        "label": "Physiological sigh x10",
+        "minutes_default": 3,
+        "score": { "type": "scale_1_5", "prompt": "Tension reduction (1-5)" },
+        "notes": "שתי שאיפות קצרות + נשיפה ארוכה, 10 פעמים.",
+        "how_to": [
+          "בצע שאיפה קצרה דרך האף.",
+          "מיד עוד שאיפה קצרה (להשלים).",
+          "נשיפה ארוכה מאוד דרך הפה.",
+          "חזור 10 פעמים, לא מהר."
+        ],
+        "measurement": "Tension reduction 1-5 = ירידת מתח בגוף/כתפיים/חזה.",
+        "common_mistakes": [
+          "מבצע מהר מדי ומרגיש היפרוונטילציה",
+          "מפסיק נשיפה מוקדם",
+          "עושה בעמידה לא יציבה"
+        ]
+      }
+    ],
+    "mood_uplift": [
+      {
+        "id": "music_anchor",
+        "label": "Music anchor (familiar)",
+        "minutes_default": 8,
+        "score": { "type": "scale_1_5", "prompt": "Mood shift (1-5)" },
+        "notes": "מוזיקה מוכרת ואהובה כדי להזיז מצב רוח.",
+        "how_to": [
+          "בחר פלייליסט קבוע של 2–3 שירים מוכרים.",
+          "שב/לך באיטיות. אין גלילה אינסופית.",
+          "הקשב עד סוף לפחות שיר אחד.",
+          "בסוף דרג שינוי במצב רוח."
+        ],
+        "measurement": "Mood shift 1-5 = עד כמה מצב הרוח זז לטובה (גם מעט נחשב).",
+        "common_mistakes": [
+          "מחפש שיר 'מושלם' ומבזבז זמן",
+          "מחליף שירים כל 10 שניות",
+          "שם מוזיקה ברקע תוך כדי חדשות/טוקסיות"
+        ]
+      },
+      {
+        "id": "gratitude_3",
+        "label": "3 gratitude bullets",
+        "minutes_default": 5,
+        "score": { "type": "scale_1_5", "prompt": "Warmth/positivity (1-5)" },
+        "notes": "3 נקודות תודה קטנות, ממוקד ומהיר.",
+        "how_to": [
+          "כתוב 3 נקודות בלבד.",
+          "כל נקודה: מה קרה + למה זה חשוב + איך זה הרגיש (משפט קצר).",
+          "מותר קטנות מאוד (קפה, שיחה, מזג אוויר)."
+        ],
+        "measurement": "Warmth/positivity 1-5 = תחושת חמימות/חיוביות אחרי הכתיבה.",
+        "common_mistakes": [
+          "כותב פילוסופיה במקום נקודות קצרות",
+          "מחפש 'דברים גדולים' ונעצר",
+          "הופך את זה לרשימת מטלות"
+        ]
+      }
+    ],
+    "motivation_activation": [
+      {
+        "id": "micro_step_10",
+        "label": "Micro-step 10 minutes",
+        "minutes_default": 10,
+        "score": { "type": "scale_1_5", "prompt": "Activation level (1-5)" },
+        "notes": "הנעה דרך התחלה קצרה ללא ציפייה לסיים.",
+        "how_to": [
+          "בחר פעולה אחת 'טיפשית וקלה' שדוחפת קדימה (פתיחת קובץ/סידור שולחן/שורה אחת).",
+          "טיימר 10 דקות.",
+          "מותר לעצור בסוף בלי אשמה.",
+          "דרג עד כמה זה הפעיל אותך."
+        ],
+        "measurement": "Activation level 1-5 = האם התחלת לזוז/נכנסת למומנטום.",
+        "common_mistakes": [
+          "בוחר פעולה קשה מדי",
+          "מנסה 'להוכיח' ולהמשיך שעה ואז נשבר",
+          "מחליט מראש שזה לא יעזור"
+        ]
+      },
+      {
+        "id": "if_then_plan",
+        "label": "If-Then plan (implementation intention)",
+        "minutes_default": 6,
+        "score": { "type": "count", "prompt": "How many If-Then rules written (#)" },
+        "notes": "תוכנית קצרה: אם X אז Y (אוטומציה התנהגותית).",
+        "how_to": [
+          "בחר טריגר נפוץ (אחרי קפה/אחרי מקלחת/כשפותח מחשב).",
+          "כתוב כלל אחד: אם X אז אני עושה Y במשך 2 דקות.",
+          "כתוב 2–4 כללים כאלה."
+        ],
+        "measurement": "If-Then rules = מספר כללים קונקרטיים שנכתבו.",
+        "common_mistakes": [
+          "Y גדול מדי ('אעשה כל הפרויקט')",
+          "X לא ספציפי ('כשיהיה לי זמן')",
+          "לא מצמיד זמן קצר וברור"
+        ]
+      }
+    ],
+    "emotional_processing": [
+      {
+        "id": "name_it_tame_it",
+        "label": "Name it to tame it",
+        "minutes_default": 6,
+        "score": { "type": "scale_1_5", "prompt": "Emotional clarity (1-5)" },
+        "notes": "תיוג רגש + טריגר + צורך. קצר ומובנה.",
+        "how_to": [
+          "כתוב: 'אני מרגיש ___' (רגש אחד).",
+          "כתוב: 'בגלל ___' (טריגר/סיטואציה עובדתית).",
+          "כתוב: 'אני צריך ___' (צורך/גבול/מנוחה).",
+          "אם יש עוד—רק עוד רגש אחד."
+        ],
+        "measurement": "Emotional clarity 1-5 = עד כמה נהיה ברור מה אתה מרגיש ולמה.",
+        "common_mistakes": [
+          "נכנס לסיפור ארוך במקום עובדות",
+          "מבלבל בין רגש לשיפוט ('אני כישלון')",
+          "מחפש פתרון מושלם במקום בהירות"
+        ]
+      },
+      {
+        "id": "journal_5_lines",
+        "label": "Journal 5 lines",
+        "minutes_default": 7,
+        "score": { "type": "scale_1_5", "prompt": "Relief after (1-5)" },
+        "notes": "כתיבה מוגבלת כדי לא ליפול לחפירה.",
+        "how_to": [
+          "כתוב 5 שורות בלבד (ממש 5).",
+          "שורה 1: מה קרה.",
+          "שורה 2: איך הרגשתי.",
+          "שורה 3: מה אני צריך עכשיו.",
+          "שורה 4: פעולה קטנה הבאה.",
+          "שורה 5: משפט סיום."
+        ],
+        "measurement": "Relief after 1-5 = האם היה שחרור/הקלה.",
+        "common_mistakes": [
+          "עובר ל-20 שורות",
+          "מנתח אנשים אחרים במקום את עצמי",
+          "לא כותב פעולה קטנה בסוף"
+        ]
+      }
+    ],
+    "cognitive_reframe": [
+      {
+        "id": "thought_record_light",
+        "label": "Thought record (light)",
+        "minutes_default": 8,
+        "score": { "type": "scale_1_5", "prompt": "Believability drop (1-5)" },
+        "notes": "מחשבה → ראיות בעד/נגד → ניסוח חלופי סביר.",
+        "how_to": [
+          "כתוב מחשבה מטרידה אחת במשפט.",
+          "כתוב 2 ראיות בעד.",
+          "כתוב 2 ראיות נגד.",
+          "נסח מחשבה חלופית סבירה (לא 'חיובי בכוח').",
+          "דרג אם ירדה האמונה במחשבה המקורית."
+        ],
+        "measurement": "Believability drop 1-5 = עד כמה ירדה האמונה במחשבה השלילית (1 לא ירד, 5 ירד הרבה).",
+        "common_mistakes": [
+          "מנסה לשכנע עם סיסמאות",
+          "כותב 10 ראיות ומסתבך",
+          "בוחר מחשבה כללית מדי ('הכל רע')"
+        ]
+      },
+      {
+        "id": "reappraise_1",
+        "label": "Reappraise 1 situation",
+        "minutes_default": 6,
+        "score": { "type": "scale_1_5", "prompt": "Perspective shift (1-5)" },
+        "notes": "פרשנות חלופית אחת לסיטואציה.",
+        "how_to": [
+          "בחר סיטואציה אחת מהיום.",
+          "כתוב פרשנות אוטומטית שלך.",
+          "כתוב פרשנות חלופית אחת שהיא אפשרית (לא חייבת להיות נעימה).",
+          "כתוב פעולה קטנה אחת שמתיישבת עם הפרשנות החלופית."
+        ],
+        "measurement": "Perspective shift 1-5 = עד כמה באמת הצלחת לראות זווית נוספת.",
+        "common_mistakes": [
+          "מחפש פרשנות 'מושלמת' ולא סבירה",
+          "מבלבל בין פרשנות לבין הכחשה",
+          "לא מוסיף פעולה קטנה"
+        ]
+      }
+    ],
+    "social_connection": [
+      {
+        "id": "text_someone",
+        "label": "Send 1 short message",
+        "minutes_default": 3,
+        "score": { "type": "scale_1_5", "prompt": "Connection feeling (1-5)" },
+        "notes": "הודעה קצרה לאדם אחד כדי ליצור חיבור.",
+        "how_to": [
+          "בחר אדם אחד בטוח (חבר/משפחה/קולגה).",
+          "שלח משפט אחד: 'חשבתי עליך, מה שלומך?' או תגובה עניינית.",
+          "אל תפתח שיחה ארוכה—המטרה היא חיבור קצר."
+        ],
+        "measurement": "Connection feeling 1-5 = תחושת חיבור/הקלה אחרי השליחה.",
+        "common_mistakes": [
+          "מנסח 10 דקות הודעה מושלמת",
+          "שולח משהו טעון במקום קצר ורגוע",
+          "מחכה לתשובה כדי 'להחשיב' הצלחה"
+        ]
+      },
+      {
+        "id": "small_talk_1",
+        "label": "1 small talk interaction",
+        "minutes_default": 5,
+        "score": { "type": "scale_1_5", "prompt": "Ease (1-5)" },
+        "notes": "אינטראקציה קצרה כדי לשבור הימנעות.",
+        "how_to": [
+          "בחר סיטואציה: קופאי/שכן/אדם בפארק.",
+          "משפט פתיחה אחד פשוט (מזג אוויר/שאלה קטנה).",
+          "סיים אחרי 1–3 משפטים."
+        ],
+        "measurement": "Ease 1-5 = כמה זה הרגיש קל ולא מאיים.",
+        "common_mistakes": [
+          "מנסה להפוך לשיחה עמוקה",
+          "מנתח כל מילה אחרי",
+          "מחכה ל'מצב רוח נכון' לפני"
+        ]
+      }
+    ],
+    "self_compassion": [
+      {
+        "id": "self_compassion_break",
+        "label": "Self-compassion break",
+        "minutes_default": 5,
+        "score": { "type": "scale_1_5", "prompt": "Self-kindness (1-5)" },
+        "notes": "תרגיל קצר להפחתת ביקורת עצמית.",
+        "how_to": [
+          "אמור לעצמך: 'זה קשה עכשיו'.",
+          "אמור: 'זה אנושי להרגיש ככה'.",
+          "אמור: 'אני יכול להיות עדין עם עצמי'.",
+          "שים יד על החזה 10 שניות ונשום."
+        ],
+        "measurement": "Self-kindness 1-5 = עד כמה הצלחת להיות פחות שיפוטי כלפי עצמך.",
+        "common_mistakes": [
+          "מתנגד כי זה 'מרגיש שטותי' ומפסיק",
+          "מנסה להפוך את זה למנטרה ארוכה",
+          "משתמש בזה כדי להימנע מפעולה (לא המטרה)"
+        ]
+      },
+      {
+        "id": "no_shame_reset",
+        "label": "No-shame reset",
+        "minutes_default": 4,
+        "score": { "type": "scale_1_5", "prompt": "Reset effectiveness (1-5)" },
+        "notes": "איפוס בלי אשמה + צעד קטן הבא.",
+        "how_to": [
+          "משפט: 'אני מתחיל מחדש עכשיו, בלי אשמה'.",
+          "נשימה איטית אחת.",
+          "בחר פעולה קטנה אחת ל-2 דקות (ממש קטנה).",
+          "בצע אותה מיד."
+        ],
+        "measurement": "Reset effectiveness 1-5 = האם הצלחת לחזור למסלול בלי להיתקע בביקורת.",
+        "common_mistakes": [
+          "נשאר בשלב 'איפוס' ולא עושה פעולה",
+          "בוחר פעולה גדולה מדי",
+          "חוזר לאשמה אחרי 10 שניות"
+        ]
+      }
+    ]
+  }
+}

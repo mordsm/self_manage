@@ -1,0 +1,22 @@
+Metadata-Version: 2.4
+Name: self-manage
+Version: 0.1.0
+Summary: Add your description here
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+Requires-Dist: sqlalchemy>=2.0
+Requires-Dist: alembic>=1.13
+Requires-Dist: psycopg[binary]>=3.1
+
+# PPTS Bundle (v0.1)
+
+קבצים:
+- metric_definitions.json
+- readiness_weights.json
+- progress_weights.json
+- context_rules.json
+- planner_profiles.json
+- alert_rules.json
+- SPEC_state_interview.md
+
+הערה: הקבצים הם חוזים. מומלץ לא לגעת בהם ידנית אחרי שמתחילים לצבור דאטה, אלא לנהל גרסאות.
