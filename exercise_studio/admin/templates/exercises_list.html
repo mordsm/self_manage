@@ -5,13 +5,34 @@
   <title>Create Exercise</title>
   <link rel="stylesheet" href="/static/css/materialize.min.css">
   <script defer src="/static/js/materialize.min.js"></script>
-  <script src="/admin/static/js/admin_exercises.js"></script>
-  <script src="/admin/static/js/admin_create_exercise.js"></script>
-  <img src="/admin/static/img/workout_background.jpg">
+  <script defer src="/admin/static/js/admin_create_exercise.js?v=20260427-4"></script>
 </head>
 <body class="grey lighten-4">
   <div class="container" style="margin-top:18px;">
     <h5>Admin – Create Exercise</h5>
+
+    <div class="card-panel white">
+      <h6>Import from YouTube</h6>
+      <div class="row" style="margin-bottom:0;">
+        <div class="input-field col s12 m8">
+          <input id="youtube_url" type="url" placeholder="https://www.youtube.com/watch?v=...">
+          <label for="youtube_url">YouTube URL</label>
+        </div>
+        <div class="input-field col s12 m2">
+          <input id="youtube_minutes" type="number" value="5" min="1">
+          <label for="youtube_minutes">Minutes</label>
+        </div>
+        <div class="input-field col s12 m2">
+          <input id="youtube_difficulty" type="number" value="1" min="1" max="10">
+          <label for="youtube_difficulty">Difficulty</label>
+        </div>
+      </div>
+      <div class="input-field">
+        <input id="youtube_label" type="text">
+        <label for="youtube_label">Title override (optional)</label>
+      </div>
+      <button id="btn-youtube-import" type="button" class="btn blue darken-2">Import YouTube exercise</button>
+    </div>
 
     <div class="card-panel white">
       <div class="row">
@@ -71,6 +92,30 @@
         <textarea id="common_mistakes" class="materialize-textarea"></textarea>
         <label for="common_mistakes">Common mistakes (one line per item)</label>
       </div>
+
+      <div class="card-panel grey lighten-5">
+        <h6>English text</h6>
+        <div class="input-field">
+          <input id="label_en" type="text">
+          <label for="label_en">Label English</label>
+        </div>
+        <div class="input-field">
+          <textarea id="notes_en" class="materialize-textarea"></textarea>
+          <label for="notes_en">Notes English</label>
+        </div>
+        <div class="input-field">
+          <textarea id="how_to_en" class="materialize-textarea"></textarea>
+          <label for="how_to_en">How-to English (one line per step)</label>
+        </div>
+        <div class="input-field">
+          <input id="measurement_en" type="text">
+          <label for="measurement_en">Measurement English</label>
+        </div>
+        <div class="input-field">
+          <textarea id="common_mistakes_en" class="materialize-textarea"></textarea>
+          <label for="common_mistakes_en">Common mistakes English (one line per item)</label>
+        </div>
+      </div>
       <div class="input-field">
         <textarea id="media_urls" class="materialize-textarea"></textarea>
         <label for="media_urls">Media URLs (one per line)</label>
@@ -100,7 +145,7 @@
       </p>
 
       <button id="btn-save" type="button" class="btn teal">Create</button>
-      <a class="btn grey" id="btn-edit-existing" href="/static/admin_exercises.html" style="margin-left:8px;">Edit existing</a>
+      <a class="btn grey" id="btn-edit-existing" href="/admin/exercises" style="margin-left:8px;">Edit existing</a>
 
 
       <div id="msg" class="card-panel" style="display:none;margin-top:10px;"></div>

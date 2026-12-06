@@ -10,6 +10,7 @@ from app_old.api.routes.domains import router as domains_router
 from app_old.api.routes.exercises import router as exercises_router
 from app_old.api.routes.export import router as export_router
 from app_old.api.routes.exercise_media import router as exercise_media_router
+from training_runtime.api.routes.mental_skills import router as mental_skills_router
 
 
 app = FastAPI(title="Self Manage API")
@@ -18,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]  # = self_manage
 APP_DIR = ROOT / "app"                      # = self_manage/app
 
 CANDIDATES = [
+    ROOT / "training_runtime" / "web" / "static",
+    ROOT / "app_old" / "web" / "static",
     APP_DIR / "web" / "static",   # ✅ your real location
     ROOT / "web" / "static",      # optional legacy
     ROOT / "static",
@@ -40,6 +43,7 @@ app.include_router(domains_router)
 app.include_router(exercises_router)
 app.include_router(export_router)
 app.include_router(exercise_media_router)
+app.include_router(mental_skills_router)
 
 @app.get("/")
 def home():

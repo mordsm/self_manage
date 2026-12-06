@@ -1,0 +1,9 @@
+# Interactive Daily Training runtime state
+.runtime/
+training_runtime/data/miniapp_progress.db
+training_runtime/data/miniapp_progress.db-*
+training_runtime/data/tts_cache/
+
+# Python caches
+__pycache__/
+*.py[cod]

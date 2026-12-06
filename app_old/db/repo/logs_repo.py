@@ -18,6 +18,12 @@ def create_action_log(
     notes: str | None,
     started_at: datetime | None,
     ended_at: datetime | None,
+    outcome_metric: str | None = None,
+    expected_direction: str | None = None,
+    measurement_before: float | None = None,
+    measurement_after: float | None = None,
+    safety_issue: bool = False,
+    safety_feedback: str | None = None,
 ) -> ActionLog:
     row = ActionLog(
         ts=ts,
@@ -31,6 +37,12 @@ def create_action_log(
         notes=notes,
         started_at=started_at,
         ended_at=ended_at,
+        outcome_metric=outcome_metric,
+        expected_direction=expected_direction,
+        measurement_before=measurement_before,
+        measurement_after=measurement_after,
+        safety_issue=safety_issue,
+        safety_feedback=safety_feedback,
     )
     db.add(row)
     db.flush()

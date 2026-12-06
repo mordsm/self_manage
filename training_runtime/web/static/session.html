@@ -6,7 +6,7 @@
   <title>Exercise Session</title>
 
   <link rel="stylesheet" href="/static/css/materialize.min.css">
-  <link rel="stylesheet" href="/static/css/session.css?v=20260426-2">
+  <link rel="stylesheet" href="/static/css/session.css?v=20260527-5">
 </head>
 
 <body>
@@ -18,7 +18,8 @@
 
       <div class="session-layout">
         <div class="session-left">
-          <div class="exercise-title" id="title">Loading…</div>
+          <div class="exercise-title" id="title">Loading...</div>
+          <div class="muted" id="load-status">Preparing session...</div>
 
           <div class="primary-row">
             <div>
@@ -77,6 +78,47 @@
 
           <div id="score-area"></div>
 
+          <div class="outcome-panel">
+            <div class="section-title">Outcome measurement</div>
+            <div class="muted">Use the same numeric scale before and after.</div>
+
+            <div class="input-field">
+              <input id="outcome-metric" type="text" maxlength="200" />
+              <label for="outcome-metric">What are you measuring?</label>
+            </div>
+
+            <label for="expected-direction">Desired change</label>
+            <select id="expected-direction" class="browser-default">
+              <option value="">Select direction</option>
+              <option value="increase">Higher is better</option>
+              <option value="decrease">Lower is better</option>
+            </select>
+
+            <div class="outcome-values">
+              <div class="input-field">
+                <input id="measurement-before" type="number" step="any" inputmode="decimal" />
+                <label for="measurement-before">Before</label>
+              </div>
+              <div class="input-field">
+                <input id="measurement-after" type="number" step="any" inputmode="decimal" />
+                <label for="measurement-after">After</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="safety-panel">
+            <p>
+              <label>
+                <input type="checkbox" id="safety-issue" />
+                <span>There was pain, dizziness, a safety issue, or another warning sign</span>
+              </label>
+            </p>
+            <div class="input-field" id="safety-feedback-wrap" style="display:none;">
+              <textarea id="safety-feedback" class="materialize-textarea"></textarea>
+              <label for="safety-feedback">Describe what happened</label>
+            </div>
+          </div>
+
           <div class="input-field">
             <textarea id="comment" class="materialize-textarea"></textarea>
             <label for="comment">Comment</label>
@@ -109,7 +151,8 @@
   </div>
 
   <script src="/static/js/materialize.min.js"></script>
-  <script src="/static/js/session.js?v=20260426-2"></script>
+  <script src="/static/js/page_state.js?v=20260513-1"></script>
+  <script src="/static/js/session.js?v=20260609-1"></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {

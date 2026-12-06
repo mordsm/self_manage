@@ -16,10 +16,31 @@ function escapeHtml(s) {
     .replaceAll("'", "&#039;");
 }
 
+const PATH_SLASH = "/";
+
+function selfBasePath() {
+  const path = window.location.pathname || "";
+  return path === `${PATH_SLASH}self` || path.startsWith(`${PATH_SLASH}self${PATH_SLASH}`)
+    ? `${PATH_SLASH}self`
+    : "";
+}
+
+function selfLocalPath(path) {
+  const value = String(path || "").trim();
+  if (!value) return "";
+  if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  if (value === `${PATH_SLASH}self` || value.startsWith(`${PATH_SLASH}self${PATH_SLASH}`)) {
+    return value;
+  }
+  if (value.startsWith(PATH_SLASH)) return `${selfBasePath()}${value}`;
+  return `${selfBasePath()}${PATH_SLASH}${value}`;
+}
+
 function normalizeMediaUrl(type, url) {
   const value = String(url || "").trim();
   if (type !== "image" || !value) return value;
-  if (/^(https?:|data:|blob:|\/)/i.test(value)) return value;
+  if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  if (value.startsWith(PATH_SLASH)) return value;
   if (/^static\/img\//i.test(value)) return `/${value}`;
   if (/^img\//i.test(value)) return `/static/${value}`;
   return `/static/img/${value}`;
@@ -65,17 +86,20 @@ function renderMediaList(exerciseId, items) {
     return;
   }
 
-  box.innerHTML = items.map(m => `
+  box.innerHTML = items.map(m => {
+    const mediaUrl = selfLocalPath(m.url);
+    return `
     <div style="display:flex; gap:10px; align-items:center; margin:6px 0;">
       <div style="flex:1;">
         <b>${escapeHtml(m.type || m.media_type)}</b>
         ${m.title ? " — " + escapeHtml(m.title) : ""}
         <div class="grey-text" style="font-size:0.9em;">${escapeHtml(m.url)}</div>
       </div>
-      <a href="${escapeHtml(m.url)}" target="_blank" class="btn-flat teal-text">open</a>
+      <a href="${escapeHtml(mediaUrl)}" target="_blank" class="btn-flat teal-text">open</a>
       <button class="btn-flat red-text" data-del-media="${m.id}">delete</button>
     </div>
-  `).join("");
+  `;
+  }).join("");
 
   box.querySelectorAll("[data-del-media]").forEach(btn => {
     btn.addEventListener("click", async () => {
@@ -127,6 +151,13 @@ function qs(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
 
+function linesFrom(id) {
+  return (document.getElementById(id)?.value || "")
+    .split("\n")
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
 /* -----------------------------
    API
 --------------------------------*/
@@ -157,9 +188,15 @@ function fillEditForm(ex) {
   $("edit_difficulty").value = ex.difficulty_level ?? 1;
   $("edit_notes").value = ex.notes || "";
   $("edit_how_to").value = (ex.how_to || []).join("\n");
+  $("edit_measurement_en").value = ex.i18n?.en?.measurement || "";
+  $("edit_label_en").value = ex.i18n?.en?.label || "";
+  $("edit_notes_en").value = ex.i18n?.en?.notes || "";
+  $("edit_how_to_en").value = (ex.i18n?.en?.how_to || []).join("\n");
 
   const cm = $("edit_common_mistakes");
   if (cm) cm.value = (ex.common_mistakes || []).join("\n");
+  const cmEn = $("edit_common_mistakes_en");
+  if (cmEn) cmEn.value = (ex.i18n?.en?.common_mistakes || []).join("\n");
 
   M.updateTextFields();
   document
@@ -175,18 +212,28 @@ function readPayloadFromForm() {
     minutes_default: Number($("edit_minutes")?.value || 0),
     difficulty_level: Number($("edit_difficulty")?.value || 1),
     notes: ($("edit_notes")?.value || "").trim() || null,
-    how_to: ($("edit_how_to")?.value || "")
-      .split("\n")
-      .map((x) => x.trim())
-      .filter(Boolean),
+    how_to: linesFrom("edit_how_to"),
+    i18n: {
+      he: {
+        label: ($("edit_label")?.value || "").trim() || null,
+        notes: ($("edit_notes")?.value || "").trim() || null,
+        how_to: linesFrom("edit_how_to"),
+        common_mistakes: linesFrom("edit_common_mistakes"),
+      },
+      en: {
+        label: ($("edit_label_en")?.value || "").trim() || null,
+        notes: ($("edit_notes_en")?.value || "").trim() || null,
+        how_to: linesFrom("edit_how_to_en"),
+        measurement: ($("edit_measurement_en")?.value || "").trim() || null,
+        common_mistakes: linesFrom("edit_common_mistakes_en"),
+      },
+    },
   };
 
   const cm = $("edit_common_mistakes");
   if (cm) {
-    payload.common_mistakes = (cm.value || "")
-      .split("\n")
-      .map((x) => x.trim())
-      .filter(Boolean);
+    payload.common_mistakes = linesFrom("edit_common_mistakes");
+    payload.i18n.he.common_mistakes = payload.common_mistakes;
   }
 
   return payload;

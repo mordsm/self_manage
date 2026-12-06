@@ -1,0 +1,475 @@
+openapi: 3.1.0
+info:
+  title: Mental Skills Playground Actions
+  version: 0.1.0
+  description: Actions API for a Custom GPT coach backed by durable training memory.
+servers:
+  - url: https://example.com/api/mental-skills
+security:
+  - ApiKeyAuth: []
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Use `Bearer YOUR_MENTAL_SKILLS_ACTIONS_API_KEY`.
+  schemas:
+    Context:
+      type: object
+      properties:
+        user_id:
+          type: string
+        coach_style:
+          type: string
+        current_focus:
+          type: string
+        caution_notes:
+          type: array
+          items:
+            type: string
+        skill_snapshot:
+          type: array
+          items:
+              $ref: "#/components/schemas/SkillSnapshot"
+    IdentityResolveRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+        alias:
+          type: string
+        local_hint:
+          type: string
+    IdentityResolveResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [resolved, ambiguous, not_found]
+        user_id:
+          type: string
+        display_name:
+          type: string
+        candidates:
+          type: array
+          items:
+            type: object
+            properties:
+              user_id:
+                type: string
+              display_name:
+                type: string
+        clarification_prompt:
+          type: string
+    SkillSnapshot:
+      type: object
+      properties:
+        skill_id:
+          type: string
+        level:
+          type: integer
+        trend:
+          type: string
+        last_trained_at:
+          type: string
+          format: date-time
+    Skill:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+    Recommendation:
+      type: object
+      properties:
+        skill_id:
+          type: string
+        exercise_id:
+          type: string
+        challenge_intensity:
+          type: integer
+          minimum: 1
+          maximum: 5
+        reason:
+          type: string
+        safety_note:
+          type: string
+    SessionScript:
+      type: object
+      properties:
+        user_id:
+          type: string
+        display_name:
+          type: string
+        skill:
+          type: object
+          additionalProperties: true
+        exercise:
+          type: object
+          additionalProperties: true
+        challenge_intensity:
+          type: integer
+        coach_constraints:
+          type: array
+          items:
+            type: string
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              coach_prompt:
+                type: string
+              save_event:
+                type: string
+              tool_name:
+                type: string
+        completion_guidance:
+          type: object
+          additionalProperties: true
+    SessionStartRequest:
+      type: object
+      required: [user_id, skill_id, mode]
+      properties:
+        user_id:
+          type: integer
+        skill_id:
+          type: integer
+        exercise_id:
+          type: integer
+        mode:
+          type: string
+          enum: [training, field]
+        challenge_intensity:
+          type: integer
+          minimum: 1
+          maximum: 5
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        skill_id:
+          type: string
+        exercise_id:
+          type: string
+    EventRequest:
+      type: object
+      required: [event_type, payload]
+      properties:
+        event_type:
+          type: string
+          enum: [baseline_response, reflection, micro_skill, retest_response, rating, stop, safety, note]
+        payload:
+          type: object
+          additionalProperties: true
+    CompleteRequest:
+      type: object
+      properties:
+        summary:
+          type: string
+        metrics:
+          type: object
+          additionalProperties: true
+        next_step:
+          type: string
+    ObservationRequest:
+      type: object
+      required: [user_id, note]
+      properties:
+        user_id:
+          type: integer
+        skill_id:
+          type: integer
+        note:
+          type: string
+        payload:
+          type: object
+          additionalProperties: true
+    ReflectionRequest:
+      type: object
+      required: [user_id, text]
+      properties:
+        user_id:
+          type: integer
+        session_id:
+          type: integer
+        skill_id:
+          type: integer
+        text:
+          type: string
+    OkResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+paths:
+  /identity/resolve:
+    post:
+      operationId: resolveIdentity
+      summary: Resolve the active user before loading personal context.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityResolveRequest"
+      responses:
+        "200":
+          description: Identity resolution result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdentityResolveResponse"
+  /users:
+    get:
+      operationId: listKnownUsers
+      summary: List known MVP users for local user selection.
+      responses:
+        "200":
+          description: Known users
+  /user/context:
+    get:
+      operationId: getUserContext
+      summary: Get current compact user context.
+      responses:
+        "200":
+          description: Current context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Context"
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: integer
+  /user/profile:
+    get:
+      operationId: getUserProfile
+      summary: Get user profile.
+      responses:
+        "200":
+          description: User profile
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: integer
+  /skills:
+    get:
+      operationId: listSkills
+      summary: List trainable skills.
+      responses:
+        "200":
+          description: Skills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Skill"
+  /skills/{skill_id}/history:
+    get:
+      operationId: getSkillHistory
+      summary: Get focused history for one skill.
+      parameters:
+        - name: skill_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          schema:
+            type: string
+            default: 6_months
+      responses:
+        "200":
+          description: Skill history
+  /training/recommendation:
+    get:
+      operationId: getTrainingRecommendation
+      summary: Get next training recommendation.
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+  /training/session-script:
+    get:
+      operationId: getTrainingSessionScript
+      summary: Get a deterministic session script for the GPT coach.
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: skill_id
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: exercise_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: challenge_intensity
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+      responses:
+        "200":
+          description: Session script
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionScript"
+  /sessions/start:
+    post:
+      operationId: startSession
+      summary: Start a training session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionStartRequest"
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+  /sessions/{id}/event:
+    post:
+      operationId: addSessionEvent
+      summary: Add event to a session.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventRequest"
+      responses:
+        "200":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+  /sessions/{id}/complete:
+    post:
+      operationId: completeSession
+      summary: Complete a session.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteRequest"
+      responses:
+        "200":
+          description: Completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+  /observations:
+    post:
+      operationId: createObservation
+      summary: Save a field observation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ObservationRequest"
+      responses:
+        "200":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+  /patterns:
+    get:
+      operationId: getPatterns
+      summary: Get discovered patterns.
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Patterns
+  /reflection:
+    post:
+      operationId: createReflection
+      summary: Save a reflection.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReflectionRequest"
+      responses:
+        "200":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+  /progress:
+    get:
+      operationId: getProgress
+      summary: Get training progress indicators.
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progress

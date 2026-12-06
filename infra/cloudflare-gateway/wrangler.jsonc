@@ -1,0 +1,8 @@
+{
+  "name": "self-manage-training",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false }
+}

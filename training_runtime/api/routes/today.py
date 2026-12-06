@@ -3,12 +3,15 @@ from __future__ import annotations
 
 from datetime import date
 import logging
+import os
+from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, select
 from sqlalchemy.orm import selectinload
+from dotenv import load_dotenv
 
 from app_old.db.models import ActionLog, Exercise, Plan, PlanItem
 from app_old.services.planner_service import generate_today_plan
@@ -16,6 +19,7 @@ from core.db import SessionLocal
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["today"])
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 class MediaDTO(BaseModel):
@@ -59,6 +63,7 @@ class PlanItemDTO(BaseModel):
 
 
 class PlanDTO(BaseModel):
+    plan_id: Optional[int] = None
     plan_date: str
     algorithm_version: str
     context_snapshot: Optional[dict[str, Any]] = None
@@ -67,6 +72,15 @@ class PlanDTO(BaseModel):
 
 class GenerateTodayReq(BaseModel):
     overwrite: bool = True
+    profile: Optional[dict[str, Any]] = None
+
+
+class HourlyReminderDTO(BaseModel):
+    enabled: bool
+    text: str
+    interval_minutes: int
+    active_start_hour: int
+    active_end_hour: int
 
 
 def _status_from_last_log(last: Optional[ActionLog]) -> str:
@@ -112,6 +126,7 @@ def get_today():
         pl = db.scalar(select(Plan).where(Plan.plan_date == date.today()))
         if not pl:
             return {
+                "plan_id": None,
                 "plan_date": "",
                 "algorithm_version": "db_v1",
                 "context_snapshot": None,
@@ -150,11 +165,12 @@ def get_today():
                 )
             )
 
-        return PlanDTO(
-            plan_date=str(pl.plan_date),
-            algorithm_version=pl.algorithm_version or "unknown",
-            context_snapshot=pl.context_snapshot,
-            items=out_items,
+    return PlanDTO(
+        plan_id=pl.id,
+        plan_date=str(pl.plan_date),
+        algorithm_version=pl.algorithm_version or "unknown",
+        context_snapshot=pl.context_snapshot,
+        items=out_items,
         )
 
 
@@ -162,9 +178,45 @@ def get_today():
 def generate_today(req: Optional[GenerateTodayReq] = None):
     overwrite = bool(req.overwrite) if req is not None else False
     logger.info("generate_today: overwrite=%s", overwrite)
-    generate_today_plan(
-        plan_date=date.today(),
-        overwrite=overwrite,
-        context_snapshot=None,
-    )
+    try:
+        generate_today_plan(
+            plan_date=date.today(),
+            overwrite=overwrite,
+            context_snapshot=None,
+            profile_settings=req.profile if req is not None else None,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return get_today()
+
+
+@router.get("/api/hourly-reminder", response_model=HourlyReminderDTO)
+def get_hourly_reminder():
+    load_dotenv(PROJECT_ROOT / ".env", override=True)
+    text = (os.environ.get("SELF_MANAGE_HOURLY_REMINDER_TEXT") or "").strip()
+    raw_interval = os.environ.get("SELF_MANAGE_HOURLY_REMINDER_INTERVAL_MINUTES") or "60"
+    raw_start_hour = os.environ.get("SELF_MANAGE_HOURLY_REMINDER_START_HOUR") or "0"
+    raw_end_hour = os.environ.get("SELF_MANAGE_HOURLY_REMINDER_END_HOUR") or "24"
+    try:
+        interval_minutes = int(raw_interval)
+    except ValueError:
+        interval_minutes = 60
+    try:
+        active_start_hour = int(raw_start_hour)
+    except ValueError:
+        active_start_hour = 0
+    try:
+        active_end_hour = int(raw_end_hour)
+    except ValueError:
+        active_end_hour = 24
+
+    interval_minutes = max(1, interval_minutes)
+    active_start_hour = max(0, min(23, active_start_hour))
+    active_end_hour = max(active_start_hour + 1, min(24, active_end_hour))
+    return HourlyReminderDTO(
+        enabled=bool(text),
+        text=text,
+        interval_minutes=interval_minutes,
+        active_start_hour=active_start_hour,
+        active_end_hour=active_end_hour,
+    )

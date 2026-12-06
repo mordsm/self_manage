@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Literal, Optional
 import logging
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select, desc
 from sqlalchemy.orm import selectinload
@@ -12,6 +12,7 @@ from sqlalchemy.orm import selectinload
 from app_old.db.engine import SessionLocal
 from app_old.db.models import Plan, PlanItem, ActionLog, Exercise
 from app_old.db.repo.logs_repo import create_action_log
+from training_runtime.services.forge_connector import submit_exercise_to_forge
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["session"])
@@ -24,6 +25,12 @@ class LogCreateDTO(BaseModel):
     notes: Optional[str] = None
     started_at: Optional[datetime] = None
     ended_at: Optional[datetime] = None
+    outcome_metric: Optional[str] = None
+    expected_direction: Optional[Literal["increase", "decrease"]] = None
+    measurement_before: Optional[float] = None
+    measurement_after: Optional[float] = None
+    safety_issue: bool = False
+    safety_feedback: Optional[str] = None
 
 
 def _status_from_last_log(last: Optional[ActionLog]) -> str:
@@ -41,6 +48,75 @@ def _ensure_tz(dt: Optional[datetime]) -> Optional[datetime]:
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
+
+
+def _exercise_i18n(ex: Exercise) -> dict:
+    prereq = ex.prereq if isinstance(ex.prereq, dict) else {}
+    i18n = prereq.get("i18n")
+    return i18n if isinstance(i18n, dict) else {}
+
+
+def _validate_log_request(req: LogCreateDTO) -> None:
+    has_before = req.measurement_before is not None
+    has_after = req.measurement_after is not None
+    if has_before != has_after:
+        raise HTTPException(
+            status_code=422,
+            detail="measurement_before_and_after_must_be_provided_together",
+        )
+    if has_before and not (req.outcome_metric or "").strip():
+        raise HTTPException(
+            status_code=422,
+            detail="outcome_metric_required_for_measurements",
+        )
+    if has_before and req.expected_direction is None:
+        raise HTTPException(
+            status_code=422,
+            detail="expected_direction_required_for_measurements",
+        )
+    if req.safety_issue and not (req.safety_feedback or "").strip():
+        raise HTTPException(
+            status_code=422,
+            detail="safety_feedback_required_when_issue_reported",
+        )
+
+
+def _forge_exercise_payload(it: PlanItem, req: LogCreateDTO) -> dict:
+    exercise = it.exercise
+    domain = getattr(it, "domain", None)
+    outcome_metric = (
+        (req.outcome_metric or "").strip()
+        or (exercise.score_prompt or "").strip()
+        or (exercise.measurement or "").strip()
+        or "unspecified_outcome"
+    )
+    return {
+        "exercise": {
+            "exercise_id": exercise.id,
+            "slug": exercise.slug,
+            "label": exercise.label or exercise.slug,
+            "kind": it.kind,
+            "domain": getattr(domain, "slug", None) or str(it.domain_id),
+            "minutes_planned": max(1, int(it.minutes_planned or exercise.minutes_default or 1)),
+            "measurement": exercise.measurement or "",
+            "target_metric": outcome_metric,
+            "expected_direction": req.expected_direction or "increase",
+            "safety_notes": exercise.notes or "",
+        },
+        "session": {
+            "completed": bool(req.completed),
+            "minutes": int(req.minutes),
+            "score_value": req.score_value,
+            "notes": req.notes or "",
+        },
+        "outcome": {
+            "before_value": req.measurement_before,
+            "after_value": req.measurement_after,
+            "follow_up_value": None,
+            "safety_issue": req.safety_feedback if req.safety_issue else "",
+            "user_feedback": req.notes or "",
+        },
+    }
 
 
 @router.get("/api/session/{plan_item_id}")
@@ -87,6 +163,7 @@ def get_session(plan_item_id: int):
                 "how_to": it.exercise.how_to if isinstance(it.exercise.how_to, list) else [],
                 "measurement": it.exercise.measurement,
                 "common_mistakes": it.exercise.common_mistakes if isinstance(it.exercise.common_mistakes, list) else [],
+                "i18n": _exercise_i18n(it.exercise),
                 "score": {
                     "type": getattr(it.exercise, "score_type", None) or "none",
                     "prompt": getattr(it.exercise, "score_prompt", None),
@@ -116,16 +193,33 @@ def get_session(plan_item_id: int):
                 "notes": last_log.notes,
                 "started_at": last_log.started_at.isoformat() if last_log.started_at else None,
                 "ended_at": last_log.ended_at.isoformat() if last_log.ended_at else None,
+                "outcome_metric": last_log.outcome_metric,
+                "expected_direction": last_log.expected_direction,
+                "measurement_before": (
+                    float(last_log.measurement_before)
+                    if last_log.measurement_before is not None
+                    else None
+                ),
+                "measurement_after": (
+                    float(last_log.measurement_after)
+                    if last_log.measurement_after is not None
+                    else None
+                ),
+                "safety_issue": bool(last_log.safety_issue),
+                "safety_feedback": last_log.safety_feedback,
             }
         }
 
 
 @router.post("/api/session/{plan_item_id}/log")
-def post_log(plan_item_id: int, req: LogCreateDTO):
+def post_log(plan_item_id: int, req: LogCreateDTO, background_tasks: BackgroundTasks):
+    _validate_log_request(req)
+
     with SessionLocal() as db:
         it = db.scalar(
             select(PlanItem)
             .options(
+                selectinload(PlanItem.domain),
                 selectinload(PlanItem.exercise).selectinload(Exercise.media_items)
             )
             .where(PlanItem.id == plan_item_id)
@@ -149,7 +243,24 @@ def post_log(plan_item_id: int, req: LogCreateDTO):
             notes=req.notes,
             started_at=_ensure_tz(req.started_at),
             ended_at=_ensure_tz(req.ended_at),
+            outcome_metric=req.outcome_metric,
+            expected_direction=req.expected_direction,
+            measurement_before=req.measurement_before,
+            measurement_after=req.measurement_after,
+            safety_issue=req.safety_issue,
+            safety_feedback=req.safety_feedback,
         )
         db.commit()
+        payload = _forge_exercise_payload(it, req)
+        action_log_id = getattr(log, "id", None)
+        background_tasks.add_task(
+            submit_exercise_to_forge,
+            f"action-log:{action_log_id}",
+            payload,
+        )
 
-        return {"ok": True, "action_log_id": getattr(log, "id", None)}
+        return {
+            "ok": True,
+            "action_log_id": action_log_id,
+            "forge": "scheduled",
+        }

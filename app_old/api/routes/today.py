@@ -48,6 +48,7 @@ class PlanItemDTO(BaseModel):
     status: str
 
 class PlanDTO(BaseModel):
+    plan_id: Optional[int] = None
     plan_date: str
     algorithm_version: str
     context_snapshot: Optional[dict[str, Any]] = None
@@ -55,6 +56,7 @@ class PlanDTO(BaseModel):
 
 class GenerateTodayReq(BaseModel):
     overwrite: bool = True
+    profile: Optional[dict[str, Any]] = None
 
 def _status_from_last_log(last: Optional[ActionLog]) -> str:
     if not last:
@@ -117,6 +119,7 @@ def get_today():
             )
         logger.info(f"\n\nbefore PlanDTO: {len(out_items)} items")
         return PlanDTO(
+            plan_id=pl.id,
             plan_date=str(pl.plan_date),
             algorithm_version=pl.algorithm_version or "unknown",
             context_snapshot=pl.context_snapshot,
@@ -126,5 +129,13 @@ def get_today():
 @router.post("/api/today/generate", response_model=PlanDTO)
 def generate_today(req: GenerateTodayReq):
     logger.info(f"generate_today: overwrite={req.overwrite}")
-    generate_today_plan(plan_date=date.today(), overwrite=req.overwrite, context_snapshot=None)
+    try:
+        generate_today_plan(
+            plan_date=date.today(),
+            overwrite=req.overwrite,
+            context_snapshot=None,
+            profile_settings=req.profile,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return get_today()

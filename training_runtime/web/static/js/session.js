@@ -8,6 +8,26 @@ function $id(id) {
   return document.getElementById(id);
 }
 
+const PATH_SLASH = "/";
+
+function selfBasePath() {
+  const path = window.location.pathname || "";
+  return path === `${PATH_SLASH}self` || path.startsWith(`${PATH_SLASH}self${PATH_SLASH}`)
+    ? `${PATH_SLASH}self`
+    : "";
+}
+
+function selfLocalPath(path) {
+  const value = String(path || "").trim();
+  if (!value) return "";
+  if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  if (value === `${PATH_SLASH}self` || value.startsWith(`${PATH_SLASH}self${PATH_SLASH}`)) {
+    return value;
+  }
+  if (value.startsWith(PATH_SLASH)) return `${selfBasePath()}${value}`;
+  return `${selfBasePath()}${PATH_SLASH}${value}`;
+}
+
 function escapeHtml(s) {
   return String(s ?? "")
     .replaceAll("&", "&amp;")
@@ -69,6 +89,11 @@ function clearError() {
   if (txt) txt.textContent = "";
 }
 
+function setLoadStatus(message) {
+  const el = $id("load-status");
+  if (el) el.textContent = message || "";
+}
+
 function toast(msg, cls = "teal") {
   if (window.M && M.toast) M.toast({ html: msg, classes: cls });
 }
@@ -79,15 +104,121 @@ function fmtMMSS(totalSec) {
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 
+function optionalNumber(id) {
+  const raw = ($id(id)?.value || "").trim();
+  if (!raw) return null;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) {
+    throw new Error(`${id} must be a valid number`);
+  }
+  return value;
+}
 
+function setFieldValue(id, value) {
+  const element = $id(id);
+  if (!element || value == null || value === "") return;
+  element.value = String(value);
+}
 
-function speakSequence(lines, gapMs = 900) {
+function refreshMaterializeLabels() {
+  if (window.M && M.updateTextFields) M.updateTextFields();
+}
+
+const PROFILE_STORAGE_KEY = "self_manage_profile";
+let localProfile = loadLocalProfile();
+
+function loadLocalProfile() {
+  try {
+    const profile = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || "null") || {};
+    return {
+      reading_mode: profile.reading_mode === "smooth" ? "smooth" : "steps",
+      language: profile.language === "en" ? "en" : "he",
+    };
+  } catch (err) {
+    console.warn("Could not read local profile", err);
+    return { reading_mode: "steps", language: "he" };
+  }
+}
+
+function speechLang() {
+  return localProfile.language === "en" ? "en-US" : "he-IL";
+}
+
+function hasHebrew(text) {
+  return /[\u0590-\u05ff]/.test(String(text || ""));
+}
+
+function phrase(key) {
+  const he = {
+    exerciseName: "שם התרגיל",
+    notes: "הערות",
+    measurement: "מדידה",
+    instructions: "הנחיות לביצוע",
+    step: "שלב",
+    ready: "מוכן להתחיל",
+    minute: "דקה",
+    finished: "סיום. זמן כולל",
+    saved: "נשמר. זמן כולל",
+  };
+  const en = {
+    exerciseName: "Exercise name",
+    notes: "Notes",
+    measurement: "Measurement",
+    instructions: "How to",
+    step: "Step",
+    ready: "Ready to begin",
+    minute: "Minute",
+    finished: "Finished. Total time",
+    saved: "Saved. Total time",
+  };
+  return (localProfile.language === "en" ? en : he)[key] || key;
+}
+
+function pickVoice(lang) {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  return voices.find((voice) => voice.lang === lang)
+    || voices.find((voice) => voice.lang && voice.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()))
+    || null;
+}
+
+function makeUtterance(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  const lang = hasHebrew(text) ? "he-IL" : speechLang();
+  u.lang = lang;
+  u.voice = pickVoice(lang);
+  u.rate = lang === "he-IL" ? 0.88 : 0.92;
+  u.pitch = 1.0;
+  return u;
+}
+
+function localizedExercise(ex) {
+  const lang = localProfile.language || "he";
+  const translated = ex.i18n && ex.i18n[lang] && typeof ex.i18n[lang] === "object" ? ex.i18n[lang] : {};
+  return {
+    ...ex,
+    label: translated.label || ex.label,
+    notes: translated.notes || ex.notes,
+    how_to: Array.isArray(translated.how_to) && translated.how_to.length ? translated.how_to : ex.how_to,
+    measurement: translated.measurement || ex.measurement,
+    common_mistakes: Array.isArray(translated.common_mistakes) && translated.common_mistakes.length
+      ? translated.common_mistakes
+      : ex.common_mistakes,
+  };
+}
+
+function speakSequence(lines, gapMs = 900, onDone = null, cancelFirst = true) {
+  if (!canSpeakNow()) return;
+  if (!("speechSynthesis" in window)) return;
   if (!Array.isArray(lines) || !lines.length) return;
 
   let i = 0;
 
   function next() {
-    if (i >= lines.length) return;
+    if (i >= lines.length) {
+      if (typeof onDone === "function") onDone();
+      return;
+    }
     const text = String(lines[i] || "").trim();
     i += 1;
 
@@ -97,16 +228,14 @@ function speakSequence(lines, gapMs = 900) {
     }
 
     try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "he-IL";
-      u.rate = 0.95;
-      u.pitch = 1.0;
+      if (!canSpeakNow()) return;
+      const u = makeUtterance(text);
       u.onend = () => setTimeout(next, gapMs);
       window.speechSynthesis.speak(u);
     } catch (_) {}
   }
 
-  window.speechSynthesis.cancel();
+  if (cancelFirst) window.speechSynthesis.cancel();
   next();
 }
 
@@ -139,16 +268,86 @@ function speakCurrentStep() {
    Speech
 --------------------------------*/
 let speechEnabled = true;
+const SPEECH_LOCK_KEY = "self_manage_active_session_speaker";
+const SPEECH_LOCK_TTL_MS = 15000;
+const instanceId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+let ownsSpeechLock = false;
+let speechLockTimer = null;
+const ANNOUNCE_ELAPSED_MINUTES = false;
+
+function readSpeechLock() {
+  try {
+    return JSON.parse(localStorage.getItem(SPEECH_LOCK_KEY) || "null") || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function writeSpeechLock() {
+  try {
+    localStorage.setItem(SPEECH_LOCK_KEY, JSON.stringify({
+      id: instanceId,
+      ts: Date.now(),
+      path: window.location.href,
+    }));
+  } catch (_) {}
+}
+
+function refreshSpeechLock() {
+  const current = readSpeechLock();
+  const stale = !current || !current.ts || Date.now() - Number(current.ts) > SPEECH_LOCK_TTL_MS;
+  if (ownsSpeechLock || stale || current.id === instanceId) {
+    ownsSpeechLock = true;
+    writeSpeechLock();
+  } else {
+    ownsSpeechLock = false;
+  }
+}
+
+function canSpeakNow() {
+  refreshSpeechLock();
+  return speechEnabled && ownsSpeechLock && document.visibilityState !== "hidden";
+}
+
+function startSpeechLock() {
+  refreshSpeechLock();
+  if (speechLockTimer) clearInterval(speechLockTimer);
+  speechLockTimer = setInterval(refreshSpeechLock, 5000);
+
+  window.addEventListener("storage", (ev) => {
+    if (ev.key !== SPEECH_LOCK_KEY) return;
+    const current = readSpeechLock();
+    ownsSpeechLock = !current || current.id === instanceId;
+  });
+
+  window.addEventListener("beforeunload", () => {
+    if (!ownsSpeechLock) return;
+    const current = readSpeechLock();
+    if (current && current.id === instanceId) {
+      localStorage.removeItem(SPEECH_LOCK_KEY);
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    const current = readSpeechLock();
+    if (document.visibilityState === "hidden") {
+      if (current && current.id === instanceId) {
+        localStorage.removeItem(SPEECH_LOCK_KEY);
+      }
+      ownsSpeechLock = false;
+      window.speechSynthesis?.cancel();
+      return;
+    }
+    refreshSpeechLock();
+  });
+}
 
 function speak(text) {
   try {
-    if (!speechEnabled) return;
+    if (!canSpeakNow()) return;
     if (!("speechSynthesis" in window)) return;
 
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "he-IL";   // FIX
-    u.rate = 0.95;
-    u.pitch = 1.0;
+    const u = makeUtterance(text);
 
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
@@ -158,6 +357,22 @@ function speak(text) {
 function speakTime(prefix, sec) {
   const mmss = fmtMMSS(sec);
   speak(`${prefix}. ${mmss}`);
+}
+
+function buildExerciseIntro(title, notes, measurement, howTo) {
+  const lines = [];
+  if (title) lines.push(`${phrase("exerciseName")}: ${title}`);
+  if (notes && notes !== "-") lines.push(`${phrase("notes")}: ${notes}`);
+  if (measurement && measurement !== "-") lines.push(`${phrase("measurement")}: ${measurement}`);
+  if (Array.isArray(howTo) && howTo.length) lines.push(`${phrase("instructions")}.`);
+  return lines;
+}
+
+function speakCurrentStep() {
+  if (!steps.length) return;
+  const txt = steps[stepIndex] || "";
+  if (!txt) return;
+  speak(`${phrase("step")} ${stepIndex + 1}. ${txt}`);
 }
 
 /* -----------------------------
@@ -184,9 +399,9 @@ function tick() {
   startedAtMs = now;
 
   const currentMinute = Math.floor(elapsedSec / 60);
-  if (currentMinute > lastSpokenMinute) {
+  if (ANNOUNCE_ELAPSED_MINUTES && currentMinute > lastSpokenMinute) {
     lastSpokenMinute = currentMinute;
-    speakTime("Minute", elapsedSec);
+    speakTime(phrase("minute"), elapsedSec);
   }
 
   renderTimer();
@@ -214,7 +429,7 @@ function stopTimer() {
   }
   startedAtMs = null;
 
-  speakTime("Finished. Total time", elapsedSec);
+  speakTime(phrase("finished"), elapsedSec);
 
   elapsedSec = 0;
   lastSpokenMinute = 0;
@@ -324,12 +539,35 @@ function initStepper(howToArr) {
    API
 --------------------------------*/
 async function fetchSession(planItemId) {
-  const res = await fetch(`/api/session/${encodeURIComponent(planItemId)}`);
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw body;
+  const url = `/api/session/${encodeURIComponent(planItemId)}`;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const res = await fetch(url, {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      const body = await res.json().catch(async () => ({
+        detail: await res.text().catch(() => `HTTP ${res.status}`),
+      }));
+      throw body;
+    }
+
+    return res.json();
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      throw {
+        detail:
+          "Session request timed out. The page loaded, but Android did not get an answer from the session API.",
+      };
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timeout);
   }
-  return res.json();
 }
 
 async function postLog(planItemId, payload) {
@@ -366,13 +604,14 @@ function normalizeMediaUrl(m) {
   const type = (m.type || m.media_type || "").toLowerCase();
   const value = String(m.url || "").trim();
   if (!value) return "";
-  if (/^(https?:|data:|blob:|\/)/i.test(value)) return value;
-  if (/^static\//i.test(value)) return `/${value}`;
-  if (/^img\//i.test(value)) return `/static/${value}`;
+  if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  if (value.startsWith(PATH_SLASH)) return selfLocalPath(value);
+  if (/^static\//i.test(value)) return selfLocalPath(value);
+  if (/^img\//i.test(value)) return selfLocalPath(`static/${value}`);
   if (type === "image" && /\.(png|jpe?g|gif|webp|svg)$/i.test(value)) {
-    return `/static/img/${value}`;
+    return selfLocalPath(`static/img/${value}`);
   }
-  return `/static/${value}`;
+  return selfLocalPath(`static/${value}`);
 }
 
 function isYouTube(url) {
@@ -470,13 +709,31 @@ function renderMedia(items) {
   `;
 }
 
+function fallbackMediaForKind(kind) {
+  const safe = String(kind || "").toLowerCase();
+  const urlByKind = {
+    cognitive: "/static/img/bg_cognitive.png",
+    physical: "/static/img/bg_physical.png",
+    mental: "/static/img/spaced_recall_bg.png",
+  };
+  return {
+    type: "image",
+    title: "Exercise visual guide",
+    url: urlByKind[safe] || "/static/img/workout_background.jpg",
+    is_local: true,
+  };
+}
+
 /* -----------------------------
    Render session
 --------------------------------*/
 async function renderSession(s) {
   const item = s.plan_item || s.item || s;
-  const ex = item.exercise || {};
-  const mediaItems = (ex.media || []).map(normalizeMediaItem).filter(Boolean);
+  const ex = localizedExercise(item.exercise || {});
+  let mediaItems = (ex.media || []).map(normalizeMediaItem).filter(Boolean);
+  if (!mediaItems.length) {
+    mediaItems = [normalizeMediaItem(fallbackMediaForKind(item.kind || ex.kind))].filter(Boolean);
+  }
 
   currentExerciseId = ex.id || null;
 
@@ -485,6 +742,7 @@ async function renderSession(s) {
   const measurement = ex.measurement || "—";
   const howTo = ex.how_to || [];
   const commonMistakes = ex.common_mistakes || [];
+  const lastLog = s.last_log || {};
 
   setCardBgByKind(item.kind || ex.kind);
 
@@ -514,10 +772,42 @@ async function renderSession(s) {
     }
   }
 
-  
-   initStepper(howTo);
+  setFieldValue(
+    "outcome-metric",
+    String(lastLog.outcome_metric || ex.score?.prompt || ex.measurement || "").slice(0, 200),
+  );
+  setFieldValue("expected-direction", lastLog.expected_direction);
+  setFieldValue("measurement-before", lastLog.measurement_before);
+  setFieldValue("measurement-after", lastLog.measurement_after);
+  setFieldValue("safety-feedback", lastLog.safety_feedback);
+  setFieldValue("comment", lastLog.notes);
+
+  const completed = $id("completed");
+  if (completed) completed.checked = !!lastLog.completed;
+  const safetyIssue = $id("safety-issue");
+  if (safetyIssue) safetyIssue.checked = !!lastLog.safety_issue;
+  const safetyWrap = $id("safety-feedback-wrap");
+  if (safetyWrap) safetyWrap.style.display = safetyIssue?.checked ? "" : "none";
+  refreshMaterializeLabels();
+
+initStepper(howTo);
 setBreathModeFromTitle(title);
 renderMedia(mediaItems);
+
+setTimeout(() => {
+  const intro = buildExerciseIntro(title, notes, measurement, howTo);
+  if (localProfile.reading_mode === "smooth" && howTo.length) {
+    const stepLines = howTo.map((step, idx) => `${phrase("step")} ${idx + 1}. ${step}`);
+    speakSequence(intro, 900, () => speakSequence(stepLines, 4000, null, false));
+    return;
+  }
+
+  speakSequence(intro, 900, () => {
+    if (howTo.length) speakCurrentStep();
+  });
+}, 400);
+
+return;
 
 // Clean guided flow:
 // 1. title + notes
@@ -547,8 +837,10 @@ if (howTo.length) {
 async function main() {
   const planItemId = qs("plan_item_id");
   console.log("qs plan_item_id =", planItemId);
+  setLoadStatus(`Opening session: ${planItemId || "missing plan_item_id"}`);
 
   if (!planItemId) {
+    setLoadStatus("Missing plan_item_id in the link.");
     showError("Missing query param: plan_item_id");
     return;
   }
@@ -560,6 +852,7 @@ async function main() {
   const bPrev = $id("btn-prev");
   const bNext = $id("btn-next");
   const bEdit = $id("btn-edit");
+  const safetyIssue = $id("safety-issue");
 
   if (bEdit) {
     bEdit.addEventListener("click", () => {
@@ -574,13 +867,26 @@ async function main() {
 
   clearError();
 
- if (bStart) bStart.addEventListener("click", () => {
+  if (safetyIssue) {
+    safetyIssue.addEventListener("change", () => {
+      const wrap = $id("safety-feedback-wrap");
+      if (wrap) wrap.style.display = safetyIssue.checked ? "" : "none";
+      if (safetyIssue.checked) $id("safety-feedback")?.focus();
+    });
+  }
+
+  if (bStart) bStart.addEventListener("click", () => {
   startTimer();
   if (breathEnabled) startBreathLoop();
 
   // start guidance on first interaction
-  if (steps.length) speakCurrentStep();
+  if (steps.length && localProfile.reading_mode !== "smooth") speakCurrentStep();
 });
+
+  if (bPause) bPause.addEventListener("click", () => {
+    pauseTimer();
+    stopBreathLoop();
+  });
 
   if (bStop) bStop.addEventListener("click", () => {
     stopTimer();
@@ -603,7 +909,7 @@ async function main() {
   } else {
     const stepper = $id("stepper");
     if (stepper) stepper.style.display = "none";
-    speak("Ready to begin");
+    speak(phrase("ready"));
     toast("Ready", "green");
   }
 });
@@ -613,16 +919,43 @@ async function main() {
       const completed = !!$id("completed")?.checked;
       const comment = ($id("comment")?.value || "").trim() || null;
       const minutes = Math.max(1, Math.round(elapsedSec / 60));
+      const measurementBefore = optionalNumber("measurement-before");
+      const measurementAfter = optionalNumber("measurement-after");
+      const hasBefore = measurementBefore !== null;
+      const hasAfter = measurementAfter !== null;
+      const outcomeMetric = ($id("outcome-metric")?.value || "").trim() || null;
+      const expectedDirection = $id("expected-direction")?.value || null;
+      const hasSafetyIssue = !!$id("safety-issue")?.checked;
+      const safetyFeedback = ($id("safety-feedback")?.value || "").trim() || null;
+
+      if (hasBefore !== hasAfter) {
+        throw new Error("Enter both the before and after measurements.");
+      }
+      if (hasBefore && !outcomeMetric) {
+        throw new Error("Enter what the measurement represents.");
+      }
+      if (hasBefore && !expectedDirection) {
+        throw new Error("Select whether higher or lower is better.");
+      }
+      if (hasSafetyIssue && !safetyFeedback) {
+        throw new Error("Describe the safety issue or warning sign.");
+      }
 
       const payload = {
         completed,
         minutes,
         score_value: null,
-        comment,
+        notes: comment,
+        outcome_metric: outcomeMetric,
+        expected_direction: expectedDirection,
+        measurement_before: measurementBefore,
+        measurement_after: measurementAfter,
+        safety_issue: hasSafetyIssue,
+        safety_feedback: safetyFeedback,
       };
 
       await postLog(planItemId, payload);
-      speakTime("Saved. Total time", elapsedSec);
+      speakTime(phrase("saved"), elapsedSec);
       toast("Saved", "green");
     } catch (e) {
       showError(e);
@@ -632,13 +965,18 @@ async function main() {
 
   try {
     renderTimer();
+    setLoadStatus(`Fetching session ${planItemId}...`);
     const session = await fetchSession(planItemId);
+    setLoadStatus("Session loaded.");
     await renderSession(session);
   } catch (e) {
+    setLoadStatus("Session failed to load.");
     showError(e);
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  setLoadStatus("Page loaded. Starting session...");
+  startSpeechLock();
   main().catch(showError);
 });

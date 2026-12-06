@@ -1,8 +1,9 @@
 html,
 body {
-  height: 100%;
+  min-height: 100%;
   margin: 0;
   font-family: Arial, sans-serif;
+  overflow-x: hidden;
 }
 
 .session-background {
@@ -69,9 +70,13 @@ body {
 
 .session-layout {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 1fr;
   gap: 24px;
   align-items: start;
+}
+
+.session-layout > * {
+  min-width: 0;
 }
 
 .session-left {
@@ -168,9 +173,32 @@ body {
 #measurement,
 #score-area,
 #comment,
+#outcome-metric,
+#measurement-before,
+#measurement-after,
+#safety-feedback,
 ol li,
 ul li {
   font-size: 18px;
+}
+
+.outcome-panel,
+.safety-panel {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(0, 121, 107, 0.22);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.outcome-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#expected-direction {
+  margin-top: 6px;
 }
 
 .actions {
@@ -187,15 +215,16 @@ ul li {
 
 
 .session-media-panel {
-  grid-column: 2 / 4;
-  min-height: 640px;
+  grid-column: 1;
+  order: 3;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
 #media-panel {
   flex: 1;
-  min-height: 560px;
+  min-height: 220px;
   padding: 0;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.92);
@@ -212,7 +241,7 @@ ul li {
   justify-content: center;
   color: #666;
   font-size: 1rem;
-  min-height: 560px;
+  min-height: 220px;
 }
 
 .media-card {
@@ -237,7 +266,9 @@ ul li {
 
 #media-panel img {
   width: 100%;
-  height: 560px;
+  height: auto;
+  max-height: 58vh;
+  min-height: 180px;
   display: block;
   border: 0;
   border-radius: 0;
@@ -248,7 +279,7 @@ ul li {
 #media-panel video,
 #media-panel iframe {
   width: 100%;
-  height: 560px;
+  height: min(58vh, 560px);
   display: block;
   border: 0;
   border-radius: 0;
@@ -300,32 +331,87 @@ ul li {
 /* Responsive */
 
 @media (max-width: 900px) {
-  .exercise-card {
-    width: min(100%, 100vw);
-    padding: 16px;
+  .session-container {
+    min-height: 100svh;
+    padding: 10px;
+    overflow-x: hidden;
   }
 
-.session-layout {
-  display: grid;
-  grid-template-columns: 360px minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
+  .exercise-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+  }
 
-.session-left {
-  grid-column: 1;
-}
+  .session-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
 
+  .session-left {
+    grid-column: 1;
+  }
 
+  #media-panel,
+  .media-panel-empty {
+    min-height: 180px;
+  }
 
-
- 
+  #media-panel img,
+  #media-panel video,
+  #media-panel iframe {
+    height: auto;
+    max-height: 58vh;
+    min-height: 180px;
+  }
 
   .exercise-title {
-    font-size: 28px;
+    font-size: 24px;
+    overflow-wrap: anywhere;
   }
 
   .timer-big {
-    font-size: 42px;
+    font-size: 38px;
+  }
+
+  .primary-row,
+  .timer-actions,
+  .step-actions,
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .btn,
+  button,
+  .btn-flat {
+    width: 100%;
+    text-align: center;
+  }
+
+  .collapsible-body {
+    padding: 1rem;
+  }
+
+  #notes,
+  #measurement,
+  #score-area,
+  #comment,
+  #outcome-metric,
+  #measurement-before,
+  #measurement-after,
+  #safety-feedback,
+  ol li,
+  ul li,
+  .step-text {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .outcome-values {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 }

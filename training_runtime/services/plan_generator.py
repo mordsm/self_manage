@@ -70,6 +70,10 @@ def create_or_get_today_plan_db(
     n_mental: int = 1,
     overwrite: bool = True,
     context_snapshot: dict | None = None,
+    max_difficulty: int | None = None,
+    excluded_kinds: list[str] | set[str] | tuple[str, ...] | None = None,
+    excluded_domains: list[str] | set[str] | tuple[str, ...] | None = None,
+    required_measurement_terms: list[str] | set[str] | tuple[str, ...] | None = None,
 ):
     rng = random.Random(seed or int(plan_date.strftime("%Y%m%d")))
 
@@ -84,20 +88,46 @@ def create_or_get_today_plan_db(
             db.delete(existing)
             db.flush()
 
-        cog_domains = db.scalars(select(Domain).where(Domain.kind == KIND_COG, Domain.is_active == True)).all()
-        phy_domains = db.scalars(select(Domain).where(Domain.kind == KIND_PHY, Domain.is_active == True)).all()
-        men_domains = db.scalars(select(Domain).where(Domain.kind == KIND_MEN, Domain.is_active == True)).all()
+        excluded_kind_set = {str(kind).lower() for kind in (excluded_kinds or [])}
+        excluded_domain_set = {str(slug).lower() for slug in (excluded_domains or [])}
+        required_measurement_term_set = {
+            str(term).strip().lower()
+            for term in (required_measurement_terms or [])
+            if str(term).strip()
+        }
+        max_difficulty = int(max_difficulty) if max_difficulty is not None else None
 
-        if not cog_domains or not phy_domains or not men_domains:
-            raise RuntimeError("Missing domains in DB (run seed_from_json first).")
+        requested_kinds = [
+            (KIND_COG, n_cognitive),
+            (KIND_PHY, n_physical),
+            (KIND_MEN, n_mental),
+        ]
 
-        cog_counts = _domain_counts_last_days(db, KIND_COG, days=7)
-        phy_counts = _domain_counts_last_days(db, KIND_PHY, days=7)
-        men_counts = _domain_counts_last_days(db, KIND_MEN, days=7)
+        chosen_domains: dict[str, list[str]] = {}
+        for kind, count in requested_kinds:
+            if kind in excluded_kind_set or count <= 0:
+                chosen_domains[kind] = []
+                continue
 
-        cog_chosen = _pick_n_distinct_domains(rng, [d.slug for d in cog_domains], cog_counts, n_cognitive)
-        phy_chosen = _pick_n_distinct_domains(rng, [d.slug for d in phy_domains], phy_counts, n_physical)
-        men_chosen = _pick_n_distinct_domains(rng, [d.slug for d in men_domains], men_counts, n_mental)
+            domains = db.scalars(
+                select(Domain).where(Domain.kind == kind, Domain.is_active == True)
+            ).all()
+            domains = [domain for domain in domains if domain.slug.lower() not in excluded_domain_set]
+
+            if not domains:
+                chosen_domains[kind] = []
+                continue
+
+            counts = _domain_counts_last_days(db, kind, days=7)
+            chosen_domains[kind] = _pick_n_distinct_domains(
+                rng,
+                [domain.slug for domain in domains],
+                counts,
+                count,
+            )
+
+        if not any(chosen_domains.values()):
+            raise RuntimeError("Your profile excludes all available domains for today's plan.")
 
         recent_ex_ids = {
             KIND_COG: _exercise_ids_last_days(db, KIND_COG, days=7),
@@ -107,51 +137,51 @@ def create_or_get_today_plan_db(
 
         def exercises_for(domain_slug: str, kind: str) -> list[Exercise]:
             dom = db.scalar(select(Domain).where(Domain.kind == kind, Domain.slug == domain_slug))
+            conditions = [
+                Exercise.kind == kind,
+                Exercise.domain_id == dom.id,
+                Exercise.is_active == True,
+            ]
+            if max_difficulty is not None:
+                conditions.append(Exercise.difficulty_level <= max_difficulty)
+
+            def matches_required_terms(exercise: Exercise) -> bool:
+                if not required_measurement_term_set:
+                    return True
+                measurement = (exercise.measurement or "").lower()
+                return all(term in measurement for term in required_measurement_term_set)
+
             exs = db.scalars(
                 select(Exercise).where(
-                    Exercise.kind == kind,
-                    Exercise.domain_id == dom.id,
-                    Exercise.is_active == True,
+                    *conditions,
                     ~Exercise.id.in_(recent_ex_ids[kind]),
                 )
             ).all()
+            exs = [ex for ex in exs if matches_required_terms(ex)]
 
             if not exs:
                 exs = db.scalars(
                     select(Exercise).where(
-                        Exercise.kind == kind,
-                        Exercise.domain_id == dom.id,
-                        Exercise.is_active == True,
+                        *conditions,
                     )
                 ).all()
+                exs = [ex for ex in exs if matches_required_terms(ex)]
 
             if not exs:
-                raise RuntimeError(f"No active exercises for domain={domain_slug} kind={kind}")
+                difficulty_msg = f" at difficulty <= {max_difficulty}" if max_difficulty is not None else ""
+                raise RuntimeError(f"No active exercises for domain={domain_slug} kind={kind}{difficulty_msg}")
             return exs
 
         items: list[PlanItem] = []
         order = 1
 
-        for slug in cog_chosen:
-            dom = db.scalar(select(Domain).where(Domain.kind == KIND_COG, Domain.slug == slug))
-            ex = _pick_exercise_in_domain(rng, exercises_for(slug, KIND_COG))
-            items.append(PlanItem(kind=KIND_COG, domain_id=dom.id, exercise_id=ex.id,
-                                 minutes_planned=ex.minutes_default, order_index=order))
-            order += 1
-
-        for slug in phy_chosen:
-            dom = db.scalar(select(Domain).where(Domain.kind == KIND_PHY, Domain.slug == slug))
-            ex = _pick_exercise_in_domain(rng, exercises_for(slug, KIND_PHY))
-            items.append(PlanItem(kind=KIND_PHY, domain_id=dom.id, exercise_id=ex.id,
-                                 minutes_planned=ex.minutes_default, order_index=order))
-            order += 1
-
-        for slug in men_chosen:
-            dom = db.scalar(select(Domain).where(Domain.kind == KIND_MEN, Domain.slug == slug))
-            ex = _pick_exercise_in_domain(rng, exercises_for(slug, KIND_MEN))
-            items.append(PlanItem(kind=KIND_MEN, domain_id=dom.id, exercise_id=ex.id,
-                                 minutes_planned=ex.minutes_default, order_index=order))
-            order += 1
+        for kind, _count in requested_kinds:
+            for slug in chosen_domains[kind]:
+                dom = db.scalar(select(Domain).where(Domain.kind == kind, Domain.slug == slug))
+                ex = _pick_exercise_in_domain(rng, exercises_for(slug, kind))
+                items.append(PlanItem(kind=kind, domain_id=dom.id, exercise_id=ex.id,
+                                      minutes_planned=ex.minutes_default, order_index=order))
+                order += 1
 
         plan = Plan(
             plan_date=plan_date,

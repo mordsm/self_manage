@@ -1,0 +1,75 @@
+{
+  "date": "2026-09-02",
+  "source": "self_manage_today_plan",
+  "exercises": [
+    {
+      "id": 111,
+      "category": "cognitive",
+      "title": "Shopping list 7 items",
+      "speech_text": "זיכרון עבודה. צור 7 פריטים שנן 30 שניות כתוב בלי להסתכל",
+      "display_text": "זיכרון עבודה.\nצור 7 פריטים\nשנן 30 שניות\nכתוב בלי להסתכל",
+      "visual_asset": "/static/img/on_demand_shopping_list_7_items.png",
+      "status": "completed",
+      "minutes": 6,
+      "plan_item_id": 523,
+      "completed_at": "2026-09-02T15:28:15+0300"
+    },
+    {
+      "id": 16,
+      "category": "cognitive",
+      "title": "Teach-back",
+      "speech_text": "להסביר כאילו אתה מלמד—מייצב זיכרון והבנה. בחר רעיון אחד (קטן) שלמדת/רוצה לזכור. הסבר בקול או כתוב 8–10 שורות: מה זה, דוגמה, טעות נפוצה. סיים במשפט אחד מסכם. דרג כמה ההסבר יצא ברור ומדויק.",
+      "display_text": "להסביר כאילו אתה מלמד—מייצב זיכרון והבנה.\nבחר רעיון אחד (קטן) שלמדת/רוצה לזכור.\nהסבר בקול או כתוב 8–10 שורות: מה זה, דוגמה, טעות נפוצה.\nסיים במשפט אחד מסכם.\nדרג כמה ההסבר יצא ברור ומדויק.",
+      "visual_asset": "/static/img/on_demand_teach_back.png",
+      "status": "completed",
+      "minutes": 10,
+      "plan_item_id": 524,
+      "completed_at": "2026-09-02T15:28:15+0300"
+    },
+    {
+      "id": 43,
+      "category": "physical",
+      "title": "Dead bug",
+      "speech_text": "תרגיל ליבה מבוקר (ייצוב גב). שכב על הגב, ברכיים 90°, ידיים למעלה. הדק בטן קל והצמד גב תחתון לרצפה. הורד יד אחת ורגל נגדית לאט, החזר. בצע 6–10 חזרות לכל צד, 2–3 סטים. ספור חזרות כולל.",
+      "display_text": "תרגיל ליבה מבוקר (ייצוב גב).\nשכב על הגב, ברכיים 90°, ידיים למעלה.\nהדק בטן קל והצמד גב תחתון לרצפה.\nהורד יד אחת ורגל נגדית לאט, החזר.\nבצע 6–10 חזרות לכל צד, 2–3 סטים.\nספור חזרות כולל.",
+      "visual_asset": "/static/img/on_demand_dead_bug.png",
+      "status": "completed",
+      "minutes": 8,
+      "plan_item_id": 525,
+      "completed_at": "2026-09-02T15:33:45+0300"
+    },
+    {
+      "id": 83,
+      "category": "physical",
+      "title": "Self-massage hands",
+      "speech_text": "עיסוי כפות ידיים להורדת מתח. לחץ אגודלים בכף עבור על כל האצבעות",
+      "display_text": "עיסוי כפות ידיים להורדת מתח.\nלחץ אגודלים בכף\nעבור על כל האצבעות",
+      "visual_asset": "/static/img/on_demand_self_massage_hands.png",
+      "status": "pending",
+      "minutes": 3,
+      "plan_item_id": 526
+    },
+    {
+      "id": 126,
+      "category": "physical",
+      "title": "Swinging the Tail",
+      "speech_text": "Side waist stretch with breath. Interlace fingers and push forward Exhale tilt left Inhale return Exhale tilt right Repeat 6 cycles",
+      "display_text": "Side waist stretch with breath.\nInterlace fingers and push forward\nExhale tilt left\nInhale return\nExhale tilt right\nRepeat 6 cycles",
+      "visual_asset": "",
+      "status": "pending",
+      "minutes": 4,
+      "plan_item_id": 527
+    },
+    {
+      "id": 19,
+      "category": "mental",
+      "title": "Box Breathing 4-4-4-4",
+      "speech_text": "נשימה מרובעת להפחתת עוררות. שב/עמוד יציב. טיימר ל-4 דקות. שאיפה 4 שניות. עצירת נשימה 4 שניות. נשיפה 4 שניות. עצירה 4 שניות. חזור עד סוף הזמן.",
+      "display_text": "נשימה מרובעת להפחתת עוררות.\nשב/עמוד יציב. טיימר ל-4 דקות.\nשאיפה 4 שניות.\nעצירת נשימה 4 שניות.\nנשיפה 4 שניות.\nעצירה 4 שניות.\nחזור עד סוף הזמן.",
+      "visual_asset": "/static/img/on_demand_box_breathing_4x4.png",
+      "status": "pending",
+      "minutes": 4,
+      "plan_item_id": 528
+    }
+  ]
+}

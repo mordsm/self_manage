@@ -15,14 +15,14 @@ router = APIRouter(tags=["admin"])
 @router.get("/admin/exercises", response_class=HTMLResponse)
 def admin_exercises(request: Request):
     return templates.TemplateResponse(
+        request,
         "admin_exercises.html",
-        {"request": request},
     )
 
 
 @router.get("/admin/exercises/create", response_class=HTMLResponse)
 def admin_create_exercise(request: Request):
     return templates.TemplateResponse(
-        "admin_create_exercise.html",
-        {"request": request},
+        request,
+        "exercises_list.html",
     )

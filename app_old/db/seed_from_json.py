@@ -1,8 +1,9 @@
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+APP_OLD_ROOT = Path(__file__).resolve().parents[1]
+DATA_ROOT = APP_OLD_ROOT / "data"
+sys.path.insert(0, str(APP_OLD_ROOT))
 
 import json
 from sqlalchemy import select
@@ -11,10 +12,10 @@ from db.models import Domain, Exercise, ContentSource
 
 
 FILES = {
-    "brain_domains": ROOT / "brain_domains.json",
-    "cognitive_ex": ROOT / "cognitive_exercises.json",
-    "mental": ROOT / "mental_exercises.json",
-    "physical": ROOT / "physical_exercises.json",
+    "brain_domains": DATA_ROOT / "brain_domains.json",
+    "cognitive_ex": DATA_ROOT / "cognitive_exercises.json",
+    "mental": DATA_ROOT / "mental_exercises.json",
+    "physical": DATA_ROOT / "physical_exercises.json",
 }
 
 def load_json(p: Path):
@@ -23,7 +24,7 @@ def load_json(p: Path):
     return json.loads(p.read_text(encoding="utf-8"))
 
 def upsert_domain(db, kind: str, slug: str, label: str, desc: str | None):
-    d = db.scalar(select(Domain).where(Domain.slug == slug))
+    d = db.scalar(select(Domain).where(Domain.kind == kind, Domain.slug == slug))
     if not d:
         d = Domain(kind=kind, slug=slug, label=label, desc=desc, is_active=True)
         db.add(d)
@@ -69,7 +70,7 @@ def main():
     with SessionLocal() as db:
         src = db.scalar(select(ContentSource).where(ContentSource.name == "Default Pack"))
         if not src:
-            src = ContentSource(name="Default Pack", type="local_json", uri=str(ROOT), trust_level="trusted")
+            src = ContentSource(name="Default Pack", type="local_json", uri=str(DATA_ROOT), trust_level="trusted")
             db.add(src)
             db.flush()
 

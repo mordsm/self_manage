@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Self Manage - Profile</title>
+  <link rel="stylesheet" href="/static/css/materialize.min.css">
+  <style>
+    body {
+      background:
+        linear-gradient(rgba(246, 250, 249, 0.9), rgba(246, 250, 249, 0.9)),
+        url("/static/img/workout_background.jpg");
+      background-size: cover;
+      background-attachment: fixed;
+    }
+
+    .profile-shell {
+      margin-top: 22px;
+    }
+
+    .profile-card {
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .profile-header {
+      background: linear-gradient(100deg, rgba(0, 150, 136, 0.16), rgba(255, 183, 77, 0.16), rgba(33, 150, 243, 0.14));
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .difficulty-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .difficulty-value {
+      min-width: 54px;
+      height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #00897b;
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .subject-group {
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 12px 0;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .subject-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .subject-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fff center / 31px 31px no-repeat;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .subject-cognitive .subject-icon { background-image: url("/static/img/subject_cognitive.svg?v=20260427-2"); }
+    .subject-mental .subject-icon { background-image: url("/static/img/subject_mental.svg?v=20260427-2"); }
+    .subject-physical .subject-icon { background-image: url("/static/img/subject_physical.svg?v=20260427-2"); }
+
+    .domain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px 18px;
+      margin-top: 12px;
+    }
+
+    .muted {
+      color: rgba(0, 0, 0, 0.58);
+    }
+
+    #status {
+      margin-left: 12px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-wrapper teal">
+      <a class="brand-logo" style="padding-left:16px;">Self Manage</a>
+      <ul class="right" style="padding-right:16px;">
+        <li><a href="/static/index.html">Today</a></li>
+        <li><a href="/admin/exercises/create">Create exercise</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container profile-shell">
+    <div class="card profile-card">
+      <div class="card-content profile-header">
+        <span class="card-title">Profile</span>
+        <p class="muted">These settings are saved on this device and control what can appear in your generated Today plan.</p>
+      </div>
+
+      <div class="card-content">
+        <section>
+          <h6>Difficulty level</h6>
+          <div class="difficulty-row">
+            <p class="range-field">
+              <input id="difficulty" type="range" min="1" max="10" value="10" />
+            </p>
+            <div id="difficulty-value" class="difficulty-value">10</div>
+          </div>
+          <p class="muted">Today will only choose exercises at this difficulty or easier.</p>
+        </section>
+
+        <div class="divider" style="margin: 24px 0;"></div>
+
+        <section>
+          <h6>Reading</h6>
+          <p>
+            <label>
+              <input name="reading_mode" type="radio" value="steps" checked />
+              <span>Steps - read one step when you press Next</span>
+            </label>
+          </p>
+          <p>
+            <label>
+              <input name="reading_mode" type="radio" value="smooth" />
+              <span>Smooth - read all steps continuously, with 4 seconds between steps</span>
+            </label>
+          </p>
+
+          <h6 style="margin-top:18px;">Language</h6>
+          <p>
+            <label>
+              <input name="language" type="radio" value="he" checked />
+              <span>Hebrew</span>
+            </label>
+          </p>
+          <p>
+            <label>
+              <input name="language" type="radio" value="en" />
+              <span>English</span>
+            </label>
+          </p>
+        </section>
+
+        <div class="divider" style="margin: 24px 0;"></div>
+
+        <section>
+          <h6>Exclude subjects and domains</h6>
+          <div id="subjects"></div>
+        </section>
+      </div>
+
+      <div class="card-action">
+        <button id="save-profile" class="btn teal">Save profile</button>
+        <span id="status" class="muted"></span>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/materialize.min.js"></script>
+  <script src="/static/js/profile.js?v=20260427-3"></script>
+</body>
+</html>

@@ -5,10 +5,12 @@ from typing import Optional, List
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 import logging
 import csv
 import io
+import re
 from starlette.responses import StreamingResponse
 from app_old.db.engine import SessionLocal
 from app_old.db.models import Exercise, Domain, ExerciseMedia
@@ -42,6 +44,7 @@ class ExerciseCreateDTO(BaseModel):
     score_prompt: Optional[str] = None
     is_active: bool = True
     media: List[MediaCreateDTO] = Field(default_factory=list)
+    i18n: Optional[dict] = None
 
 class ExerciseCreate(BaseModel):
     kind: str
@@ -57,6 +60,7 @@ class ExerciseCreate(BaseModel):
     score_type: str = "none"
     score_prompt: Optional[str] = None
     is_active: bool = True
+    i18n: Optional[dict] = None
     media: List[MediaDTO] = Field(default_factory=list)   # ✅ HERE
 
 class ExerciseUpdate(BaseModel):
@@ -70,9 +74,56 @@ class ExerciseUpdate(BaseModel):
     score_type: Optional[str] = None
     score_prompt: Optional[str] = None
     is_active: Optional[bool] = None
+    i18n: Optional[dict] = None
     media: Optional[List[MediaDTO]] = None                # ✅ allow update too
 logger = logging.getLogger(__name__)
 
+
+def _slugify(value: str) -> str:
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", value.lower()).strip("-")
+    return slug[:120] or "exercise"
+
+
+def _unique_slug(db, kind: str, base_slug: str) -> str:
+    slug = base_slug
+    counter = 2
+    while db.scalar(select(Exercise).where(Exercise.kind == kind, Exercise.slug == slug)):
+        suffix = f"-{counter}"
+        slug = f"{base_slug[:120 - len(suffix)]}{suffix}"
+        counter += 1
+    return slug
+
+
+def _exercise_i18n(ex: Exercise) -> dict:
+    prereq = ex.prereq if isinstance(ex.prereq, dict) else {}
+    i18n = prereq.get("i18n")
+    return i18n if isinstance(i18n, dict) else {}
+
+
+def _set_exercise_i18n(ex: Exercise, i18n: Optional[dict]) -> None:
+    prereq = dict(ex.prereq or {})
+    if i18n:
+        prereq["i18n"] = i18n
+    else:
+        prereq.pop("i18n", None)
+    ex.prereq = prereq or None
+
+
+
+@router.get("/api/domains")
+def list_domains():
+    with SessionLocal() as db:
+        rows = db.scalars(select(Domain).order_by(Domain.kind.asc(), Domain.label.asc())).all()
+        return [
+            {
+                "id": d.id,
+                "kind": d.kind,
+                "slug": d.slug,
+                "label": d.label,
+                "is_active": d.is_active,
+            }
+            for d in rows
+        ]
 
 
 
@@ -139,6 +190,7 @@ def list_exercises():
                 "score_type": x.score_type,
                 "score_prompt": x.score_prompt,
                 "is_active": x.is_active,
+                "i18n": _exercise_i18n(x),
                 "media": [
                     {
                         "id": m.id,
@@ -154,6 +206,40 @@ def list_exercises():
             }
             for x in rows
         ]
+
+
+@router.get("/api/exercises/cardio-candidates")
+def list_cardio_candidates():
+    logger.info("list_cardio_candidates")
+    with SessionLocal() as db:
+        rows = db.scalars(
+            select(Exercise)
+            .join(Domain, Exercise.domain_id == Domain.id)
+            .where(
+                Exercise.kind == "physical",
+                Exercise.is_active == True,
+                Domain.slug == "cardio",
+            )
+            .order_by(Exercise.difficulty_level.asc(), Exercise.minutes_default.asc(), Exercise.id.asc())
+        ).all()
+        candidates = []
+        for x in rows:
+            measurement = x.measurement or ""
+            if "rpe" not in measurement.lower():
+                continue
+            candidates.append(
+                {
+                    "id": x.id,
+                    "kind": x.kind,
+                    "slug": x.slug,
+                    "label": x.label,
+                    "minutes_default": x.minutes_default,
+                    "difficulty_level": x.difficulty_level,
+                    "measurement": measurement,
+                    "domain": {"slug": x.domain.slug, "label": x.domain.label},
+                }
+            )
+        return candidates
 
 @router.get("/api/exercises/{exercise_id}")
 def get_exercise(exercise_id: int):
@@ -176,6 +262,7 @@ def get_exercise(exercise_id: int):
             "score_type": x.score_type,
             "score_prompt": x.score_prompt,
             "is_active": x.is_active,
+            "i18n": _exercise_i18n(x),
             "media": [
                 {
                     "id": m.id,
@@ -201,11 +288,16 @@ def create_exercise(req: ExerciseCreateDTO):
             db.add(dom)
             db.flush()
 
+        slug = req.slug.strip() if req.slug else ""
+        if not slug:
+            slug = _slugify(req.label)
+        slug = _unique_slug(db, req.kind, slug)
+
         # 2) exercise (NO media= here!)
         ex = Exercise(
             kind=req.kind,
             domain_id=dom.id,
-            slug=req.slug,
+            slug=slug,
             label=req.label,
             minutes_default=req.minutes_default,
             difficulty_level=req.difficulty_level,
@@ -217,6 +309,7 @@ def create_exercise(req: ExerciseCreateDTO):
             score_prompt=req.score_prompt,
             is_active=req.is_active,
         )
+        _set_exercise_i18n(ex, req.i18n)
         db.add(ex)
         db.flush()  # ex.id is now available
 
@@ -230,9 +323,13 @@ def create_exercise(req: ExerciseCreateDTO):
                 is_local=m.is_local,
             ))
 
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            raise HTTPException(status_code=409, detail="exercise_slug_already_exists") from exc
         db.refresh(ex)
-        return {"id": ex.id}
+        return {"id": ex.id, "slug": ex.slug, "label": ex.label}
 
 
 @router.put("/api/exercises/{exercise_id}")
@@ -245,6 +342,8 @@ def update_exercise(exercise_id: int, req: ExerciseUpdate):
         for field, value in req.model_dump(exclude_unset=True).items():
             if field == "media" and value is not None:
                 ex.media = [m.model_dump() for m in value]
+            elif field == "i18n":
+                _set_exercise_i18n(ex, value)
             else:
                 setattr(ex, field, value)
 

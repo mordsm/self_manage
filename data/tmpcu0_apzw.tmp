@@ -1,0 +1,75 @@
+{
+  "date": "2026-09-03",
+  "source": "self_manage_today_plan",
+  "exercises": [
+    {
+      "id": 107,
+      "category": "cognitive",
+      "title": "Object details",
+      "speech_text": "תיאור פריט. בחר חפץ תאר 10 פרטים אחרי דקה תאר שוב",
+      "display_text": "תיאור פריט.\nבחר חפץ\nתאר 10 פרטים\nאחרי דקה תאר שוב",
+      "visual_asset": "/static/img/on_demand_landscape_object_details.png",
+      "status": "completed",
+      "minutes": 4,
+      "plan_item_id": 541,
+      "completed_at": "2026-09-03T11:44:20+0300"
+    },
+    {
+      "id": 8,
+      "category": "cognitive",
+      "title": "תכנון מפוקס",
+      "speech_text": "תכנון קצר ואז ביצוע מיידי של הצעד הראשון (שליטה ביצועית). בחר משימה אחת. כתוב 3 צעדים קטנים בלבד (לא יותר). התחל מיד בצעד 1 למשך 5–8 דקות. בדוק בסוף אם נשארת לפי התוכנית או סטית.",
+      "display_text": "תכנון קצר ואז ביצוע מיידי של הצעד הראשון (שליטה ביצועית).\nבחר משימה אחת.\nכתוב 3 צעדים קטנים בלבד (לא יותר).\nהתחל מיד בצעד 1 למשך 5–8 דקות.\nבדוק בסוף אם נשארת לפי התוכנית או סטית.",
+      "visual_asset": "/static/img/on_demand_landscape_plan_then_do.png",
+      "status": "completed",
+      "minutes": 10,
+      "plan_item_id": 542,
+      "completed_at": "2026-09-03T12:14:26+0300"
+    },
+    {
+      "id": 122,
+      "category": "physical",
+      "title": "Sinking the Three Bodily Zones",
+      "speech_text": "Guiding breath downward to lower abdomen. Inhale prepare Exhale press palms down Inhale lift palms Exhale press lower imagining chi sinking",
+      "display_text": "Guiding breath downward to lower abdomen.\nInhale prepare\nExhale press palms down\nInhale lift palms\nExhale press lower imagining chi sinking",
+      "visual_asset": "/static/img/on_demand_landscape_sink_three_zones.png",
+      "status": "completed",
+      "minutes": 4,
+      "plan_item_id": 543,
+      "completed_at": "2026-09-03T12:15:14+0300"
+    },
+    {
+      "id": 93,
+      "category": "physical",
+      "title": "Self-massage neck",
+      "speech_text": "שחרור צוואר עדין. לישה עדינה בטרפז נשיפה ארוכה",
+      "display_text": "שחרור צוואר עדין.\nלישה עדינה בטרפז\nנשיפה ארוכה",
+      "visual_asset": "/static/img/on_demand_landscape_neck_self_massage.png",
+      "status": "pending",
+      "minutes": 3,
+      "plan_item_id": 544
+    },
+    {
+      "id": 88,
+      "category": "physical",
+      "title": "Posture reset standing",
+      "speech_text": "איפוס יציבה. הארך עורף משוך שכמות בעדינות נשיפה ארוכה",
+      "display_text": "איפוס יציבה.\nהארך עורף\nמשוך שכמות בעדינות\nנשיפה ארוכה",
+      "visual_asset": "/static/img/on_demand_landscape_posture_reset.png",
+      "status": "pending",
+      "minutes": 2,
+      "plan_item_id": 545
+    },
+    {
+      "id": 23,
+      "category": "mental",
+      "title": "Micro-step 10 minutes",
+      "speech_text": "הנעה דרך התחלה קצרה ללא ציפייה לסיים. בחר פעולה אחת 'טיפשית וקלה' שדוחפת קדימה (פתיחת קובץ/סידור שולחן/שורה אחת). טיימר 10 דקות. מותר לעצור בסוף בלי אשמה. דרג עד כמה זה הפעיל אותך.",
+      "display_text": "הנעה דרך התחלה קצרה ללא ציפייה לסיים.\nבחר פעולה אחת 'טיפשית וקלה' שדוחפת קדימה (פתיחת קובץ/סידור שולחן/שורה אחת).\nטיימר 10 דקות.\nמותר לעצור בסוף בלי אשמה.\nדרג עד כמה זה הפעיל אותך.",
+      "visual_asset": "/static/img/on_demand_landscape_micro_step_10.png",
+      "status": "pending",
+      "minutes": 10,
+      "plan_item_id": 546
+    }
+  ]
+}

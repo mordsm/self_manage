@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#174c43">
+  <title>האימון היומי</title>
+  <link rel="stylesheet" href="/static/miniapp/miniapp.css?v=3">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main class="app-shell" aria-live="polite">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">SELF MANAGE</p>
+        <h1 id="workout-name">האימון היומי</h1>
+      </div>
+      <div class="header-actions">
+        <button id="share-app" class="icon-button" type="button" aria-label="שיתוף האפליקציה" title="שיתוף">⤴</button>
+        <button id="fullscreen-app" class="icon-button" type="button" aria-label="פתיחה במסך מלא" title="מסך מלא">⛶</button>
+        <button id="close-app" class="icon-button" type="button" aria-label="סגירת האפליקציה">×</button>
+      </div>
+    </header>
+
+    <section id="loading" class="center-card">
+      <div class="loader" aria-hidden="true"></div>
+      <p>מכינה את האימון שלך…</p>
+    </section>
+
+    <section id="auth-error" class="center-card hidden">
+      <h2>יש לפתוח מתוך Telegram</h2>
+      <p id="auth-error-text">האפליקציה מאמתת את המשתמש דרך Telegram כדי לשמור התקדמות בנפרד.</p>
+      <button id="dev-entry" class="secondary hidden" type="button">כניסה מקומית לבדיקה</button>
+    </section>
+
+    <details id="daily-hub" class="daily-hub hidden" open>
+      <summary>
+        <span>היום שלי</span>
+        <button id="dashboard-refresh" class="small-button" type="button">רענון</button>
+      </summary>
+      <div class="dashboard-grid">
+        <article class="dashboard-card">
+          <h3>📋 Trello</h3>
+          <div id="dashboard-trello" class="dashboard-list"><p>טוען…</p></div>
+        </article>
+        <article class="dashboard-card">
+          <h3>✉️ מיילים</h3>
+          <div id="dashboard-mail" class="dashboard-list"><p>טוען…</p></div>
+        </article>
+        <article class="dashboard-card">
+          <h3>📅 Calendar</h3>
+          <div id="dashboard-calendar" class="dashboard-list"><p>טוען…</p></div>
+        </article>
+        <article class="dashboard-card">
+          <h3>✅ משימות</h3>
+          <div id="dashboard-tasks" class="dashboard-list"><p>טוען…</p></div>
+        </article>
+      </div>
+    </details>
+
+    <section id="workout" class="hidden">
+      <div class="progress-header">
+        <span id="exercise-counter">תרגיל 1 מתוך 1</span>
+        <span id="overall-time">00:00</span>
+      </div>
+      <div class="progress-track" aria-label="התקדמות האימון">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <article class="exercise-card">
+        <div class="type-row">
+          <span id="exercise-type" class="type-chip">תרגיל</span>
+          <button id="voice-toggle" class="voice-toggle" type="button" aria-pressed="true">🔊 קול פעיל</button>
+        </div>
+        <h2 id="exercise-title">—</h2>
+
+        <div id="media-stage" class="media-stage" aria-label="הדגמה חזותית">
+          <div id="breathing-orb" class="breathing-orb hidden">
+            <span id="breathing-label">שאיפה</span>
+          </div>
+          <img id="exercise-image" class="hidden" alt="הדגמת התרגיל">
+          <video id="exercise-video" class="hidden" playsinline muted controls></video>
+          <div id="media-fallback" class="media-fallback">🧠</div>
+        </div>
+
+        <div class="timer-area">
+          <div id="timer" class="timer">00:00</div>
+          <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+        </div>
+
+        <section class="instruction-panel">
+          <p class="step-label" id="step-label">הנחיה</p>
+          <p id="instruction">—</p>
+        </section>
+
+        <aside id="safety" class="safety hidden"></aside>
+
+        <div id="voice-answer" class="voice-answer hidden">
+          <p id="transcript">לחץ על המיקרופון וענה בקול.</p>
+          <button id="microphone" class="microphone" type="button">🎙️ תשובה קולית</button>
+        </div>
+      </article>
+
+      <nav class="controls" aria-label="בקרי אימון">
+        <button id="previous" class="secondary" type="button">חזרה</button>
+        <button id="play-pause" class="primary" type="button">התחלה</button>
+        <button id="skip" class="secondary" type="button">דילוג</button>
+      </nav>
+    </section>
+
+    <section id="complete" class="center-card hidden">
+      <div class="complete-mark">✓</div>
+      <h2>האימון הושלם</h2>
+      <p id="complete-summary"></p>
+      <button id="restart" class="primary" type="button">להתחיל שוב</button>
+    </section>
+  </main>
+
+  <script type="module" src="/static/miniapp/miniapp.js?v=5"></script>
+</body>
+</html>
